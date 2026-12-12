@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+*.log
+*.zip
+.env*
+*.local
+*.local.*
+/qa/*
+!/qa/verify.cjs
+!/qa/page.cjs
+!/qa/studio.cjs
+!/qa/director.cjs
+!/qa/minimal.cjs
+!/qa/english.cjs
+/preview.gif
+/smile*.png
+/smile*.gif

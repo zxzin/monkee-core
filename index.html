@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="Try Monkee, a tiny animated Web Component for AI interfaces. Pick a look, try the banana megaphone and copy your HTML.">
+<title data-en="Monkee · Character Studio">Monkee · 角色实验室</title>
+<style>:root {
+  color-scheme: dark;
+  --paper: #090a0c;
+  --ink: #f7f7f3;
+  --muted: #b8babc;
+  --soft: #1b1c20;
+  --hover: #232529;
+  --edge: #ffffff25;
+  --ray: #ffffff91;
+  --active: #42d9bc;
+  --note: #141518;
+  --hi: #ffda60;
+  --unit: clamp(20px, 3.8vw, 78px);
+  --half: clamp(28px, 3.9vh, 64px);
+  font-family: Inter, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --paper: #fafbfb;
+  --ink: #111214;
+  --muted: #55595c;
+  --soft: #edeff0;
+  --hover: #e4e6e8;
+  --edge: #00000023;
+  --ray: #10141b66;
+  --note: #fff;
+  --hi: #e88a19;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+p,
+h2,
+pre {
+  margin: 0;
+}
+button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    transform 0.16s;
+}
+button:active {
+  transform: scale(0.94);
+}
+button:focus-visible,
+monkee-character:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+button svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studio {
+  display: flex;
+  flex-direction: column;
+  min-height: 620px;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--half) + env(safe-area-inset-top)) var(--unit)
+    calc(var(--half) + env(safe-area-inset-bottom));
+  margin: auto;
+  max-width: 2200px;
+}
+header {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    900 clamp(28px, 2.35vw, 39px)/1 'Avenir Next',
+    'Arial Rounded MT Bold',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+h1 a:hover, h1 a:focus-visible {
+  color: var(--active);
+}
+#logo {
+  flex-shrink: 0;
+}
+.seg,
+.tools,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg {
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 24px;
+  align-self: center;
+}
+.seg button {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  min-width: 78px;
+  min-height: 36px;
+  border-radius: 21px;
+  color: var(--muted);
+}
+.seg [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tools {
+  justify-self: end;
+  gap: 12px;
+}
+.round,
+#embed,
+.buttons button,
+.try button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+.round {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+}
+#theme {
+  color: var(--ink);
+}
+#theme svg {
+  width: 24px;
+  height: 24px;
+}
+#embed {
+  background: var(--soft);
+  color: var(--ink);
+}
+#embed svg {
+  width: 19px;
+  height: 19px;
+}
+main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 0;
+}
+#stage {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  container-type: size;
+}
+#figure {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#star {
+  --monkee-size: min(100cqh, 64cqw);
+  pointer-events: auto;
+  --monkee-accent: var(--hi);
+  transition: transform 0.44s cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+[data-mode='eyes'] #star {
+  transform: scale(1.08);
+}
+.side,
+.rack {
+  border-radius: 99px;
+  position: relative;
+}
+.side {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: clamp(5px, 1.2vh, 16px);
+  padding: 12px 6px;
+}
+.colors {
+  left: clamp(0px, 6vw, 134px);
+}
+.hats {
+  right: clamp(0px, 6vw, 134px);
+}
+.side button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+}
+.colors i {
+  display: block;
+  background: var(--tone);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.colors button[aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 6px var(--tone);
+}
+.hats button[aria-pressed='true'] {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.hats button svg {
+  width: 33px;
+  height: 33px;
+  stroke: none;
+}
+.hats button[data-hat='none'] svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--muted);
+}
+footer {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: clamp(15px, 2.6vh, 32px);
+  position: relative;
+}
+#hints {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+}
+#tips {
+  display: flex;
+  gap: clamp(18px, 2.6vw, 38px);
+  align-items: center;
+}
+#tips button,
+#tip {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  font-weight: 500;
+}
+#tips button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 39px;
+}
+#tips svg {
+  width: 19px;
+  height: 19px;
+}
+#tip {
+  line-height: 1.6;
+  text-align: center;
+}
+.rack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.2vw, 20px);
+  padding: 12px 18px 12px 12px;
+  border-radius: 36px;
+  max-width: 100%;
+}
+.rack::before,
+.side::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: 0.94;
+  background: linear-gradient(
+    128deg,
+    var(--ray) 0%,
+    var(--edge) 15%,
+    var(--edge) 77%,
+    var(--ray) 97%,
+    var(--edge) 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  gap: clamp(3px, 0.45vw, 10px);
+  align-items: center;
+}
+.strip button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: clamp(72px, 6.3vw, 112px);
+  height: clamp(74px, 9.6vh, 98px);
+  border-radius: 24px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: 0.035em;
+}
+.strip button svg {
+  width: 48px;
+  height: 29px;
+  fill: currentColor;
+  stroke: none;
+  color: var(--ink);
+}
+.strip button[aria-pressed='true'] {
+  color: #091012;
+  background: var(--active);
+  font-weight: 700;
+}
+.strip button[aria-pressed='true'] svg {
+  color: inherit;
+}
+.strip button[aria-pressed='true'] .detail {
+  color: inherit;
+}
+.strip button .detail {
+  color: var(--active);
+}
+.playback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+}
+#auto {
+  background: var(--soft);
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+}
+#auto[aria-pressed='false'] .pause,
+#auto[aria-pressed='true'] .play {
+  display: none;
+}
+#speed {
+  border-radius: 10px;
+  min-width: 44px;
+  height: 25px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#uses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.5vw, 40px);
+  width: min(1100px, 100%);
+  align-self: center;
+}
+.try {
+  background: var(--soft);
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(17px, 1.95vw, 30px);
+  height: clamp(244px, 34vh, 350px);
+}
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 700;
+  font-family: 'Avenir Next', Arial, sans-serif;
+}
+.label span {
+  font: 500 14px system-ui;
+  color: var(--muted);
+}
+.example {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+}
+.chat {
+  align-items: center;
+}
+.message {
+  border-radius: 15px 15px 15px 4px;
+  background: var(--paper);
+  padding: 11px 16px;
+  font-size: 16px;
+}
+.assistant,
+.task {
+  flex-direction: column;
+  gap: clamp(8px, 1.8vh, 22px);
+}
+#bars {
+  display: flex;
+  height: 27px;
+  align-items: center;
+  gap: 3px;
+}
+#bars i {
+  height: 24px;
+  width: 4px;
+  background: var(--active);
+  border-radius: 3px;
+  transform: scaleY(0.2);
+}
+.try button {
+  font-size: 14px;
+  background: var(--paper);
+  min-height: 38px;
+}
+.try monkee-character {
+  --monkee-accent: var(--hi);
+}
+.task monkee-character {
+  width: min(17vh, 160px);
+}
+dialog {
+  width: min(500px, calc(100vw - 32px));
+  border: none;
+  border-radius: 34px;
+  padding: 26px 30px 30px;
+  color: var(--ink);
+  background: var(--note);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+dialog::backdrop {
+  background: #000b;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+#sample {
+  display: grid;
+  place-items: center;
+  padding: 9px 0 16px;
+}
+dialog p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+pre {
+  background: var(--paper);
+  padding: 16px;
+  border-radius: 17px;
+  line-height: 1.65;
+  font-size: 14px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 16px 0 22px;
+  user-select: all;
+}
+.buttons {
+  gap: 12px;
+}
+.buttons button {
+  background: var(--soft);
+  flex: 1;
+}
+#download {
+  background: var(--active);
+  color: #091012;
+}
+@media (hover: hover) {
+  .round:hover,
+  #embed:hover,
+  .seg button:not([aria-pressed='true']):hover,
+  .strip button:not([aria-pressed='true']):hover,
+  .side button:hover,
+  #speed:hover,
+  .try button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  #tips button:hover {
+    color: var(--ink);
+  }
+  .side button:hover {
+    transform: scale(1.08);
+  }
+  .side button:active {
+    transform: scale(0.95);
+  }
+}
+@media (max-width: 1100px) {
+  .strip button {
+    width: clamp(56px, 6.4vw, 70px);
+    height: 73px;
+    border-radius: 20px;
+  }
+  .rack {
+    border-radius: 29px;
+  }
+  .colors {
+    left: 1vw;
+  }
+  .hats {
+    right: 1vw;
+  }
+  .side {
+    gap: 4px;
+  }
+}
+@media (max-width: 860px) {
+  :root {
+    --unit: 20px;
+    --half: 21px;
+  }
+  #embed {
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .seg button {
+    min-width: 62px;
+  }
+  .strip button {
+    width: 60px;
+  }
+  .strip button svg {
+    width: 37px;
+  }
+  [data-mode='eyes'] .strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  [data-mode='eyes'] .strip button {
+    height: 58px;
+    gap: 1px;
+  }
+  .try {
+    padding: 16px;
+    gap: 12px;
+  }
+  .label {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .chat {
+    flex-direction: column;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --unit: 16px;
+    --half: 14px;
+  }
+  .studio {
+    min-height: 646px;
+  }
+  header {
+    grid-template-columns: auto auto;
+    gap: 11px;
+  }
+  .seg {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  h1 {
+    gap: 3px;
+    font-size: 26px;
+  }
+  #logo {
+    width: 37px;
+  }
+  .seg button {
+    font-size: 14px;
+    min-height: 32px;
+    min-width: 66px;
+  }
+  .tools {
+    gap: 2px;
+  }
+  #embed {
+    font-size: 13px;
+    min-height: 37px;
+    padding: 0 13px;
+    gap: 6px;
+  }
+  #theme svg {
+    width: 21px;
+  }
+  #figure {
+    bottom: 60px;
+  }
+  #star {
+    --monkee-size: min(calc(100cqh - 65px), 92cqw);
+  }
+  .side {
+    bottom: 0;
+    padding: 0;
+    gap: 2px;
+    flex-direction: row;
+  }
+  .side::before {
+    display: none;
+  }
+  .colors {
+    left: 0;
+  }
+  .hats {
+    right: 0;
+  }
+  .side button {
+    width: clamp(29px, 8.45vw, 44px);
+    height: 41px;
+  }
+  .colors i {
+    width: 19px;
+    height: 19px;
+  }
+  .colors button[aria-pressed='true'] i {
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 4px var(--tone);
+  }
+  .hats button svg {
+    width: 26px;
+    height: 26px;
+  }
+  .hats button[data-hat='none'] svg {
+    width: 19px;
+    height: 19px;
+  }
+  .hats button[aria-pressed='true'] {
+    border-radius: 12px;
+  }
+  footer {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  #tips {
+    gap: 14px;
+  }
+  #tips button,
+  #tip {
+    font-size: 13px;
+  }
+  #tips button {
+    gap: 5px;
+    min-height: 37px;
+  }
+  #tips svg {
+    width: 16px;
+    height: 16px;
+  }
+  .rack {
+    width: min(100%, 500px);
+    gap: 6px;
+    padding: 9px;
+    border-radius: 26px;
+  }
+  .strip,
+  [data-mode='eyes'] .strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex: 1;
+    gap: 3px;
+  }
+  .strip button,
+  [data-mode='eyes'] .strip button {
+    width: 100%;
+    height: 59px;
+    border-radius: 17px;
+    gap: 2px;
+    font-size: 13px;
+  }
+  .strip button svg {
+    height: 23px;
+  }
+  [data-mode='eyes'] .strip button {
+    height: 49px;
+    gap: 1px;
+  }
+  [data-mode='eyes'] .strip button svg {
+    height: 21px;
+  }
+  .playback {
+    gap: 7px;
+  }
+  #uses {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    align-self: stretch;
+    grid-template-rows: 1fr 1.2fr 1.5fr;
+    padding: 10px 0;
+  }
+  .try {
+    border-radius: 22px;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 10px;
+    height: auto;
+    min-height: 0;
+  }
+  .label {
+    font-size: 16px;
+    width: 66px;
+    flex-shrink: 0;
+  }
+  .label span,
+  .try button,
+  .message {
+    font-size: 13px;
+  }
+  .chat {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .message {
+    padding: 9px 11px;
+  }
+  .assistant,
+  .task {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 8px;
+    justify-content: space-evenly;
+  }
+  .assistant monkee-character {
+    grid-row: span 2;
+  }
+  #bars {
+    height: 15px;
+    justify-content: center;
+    gap: 2px;
+  }
+  #bars i {
+    height: 14px;
+    width: 3px;
+  }
+  .try button {
+    padding: 0 10px;
+    min-height: 34px;
+  }
+  .task monkee-character {
+    width: min(13vh, 25vw);
+  }
+  .buttons button {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  dialog {
+    padding: 20px;
+  }
+}
+@media (max-width: 374px) {
+  :root {
+    --unit: 10px;
+  }
+  .side button {
+    width: 27px;
+    height: 38px;
+  }
+  .colors i {
+    width: 17px;
+    height: 17px;
+  }
+  .hats button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .try {
+    padding: 6px 8px;
+  }
+  .assistant monkee-character {
+    width: 47px;
+  }
+  .task monkee-character {
+    width: 60px;
+  }
+  .try button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .strip button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 585px) and (min-width: 701px) {
+  :root {
+    --half: 10px;
+  }
+  .studio {
+    min-height: 385px;
+  }
+  .side {
+    padding: 4px;
+    gap: 0;
+  }
+  .side button {
+    width: 33px;
+    height: 33px;
+  }
+  .colors i {
+    width: 19px;
+    height: 19px;
+  }
+  .hats button svg {
+    width: 25px;
+    height: 25px;
+  }
+  footer {
+    gap: 4px;
+  }
+  .rack {
+    padding: 5px 12px;
+    border-radius: 25px;
+  }
+  .strip button,
+  [data-mode='eyes'] .strip button {
+    height: 51px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .strip button svg {
+    height: 22px;
+  }
+  .playback {
+    flex-direction: row;
+  }
+  .try {
+    height: 192px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+#token {
+  display: inline-grid;
+  place-items: center;
+  min-width: 27px;
+  height: 27px;
+  padding: 0 6px;
+  border-radius: 18px;
+  color: #07100e;
+  background: #ffd358;
+  box-shadow: 0 0 0 2px var(--soft);
+  font: bold 12px/1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#token.success {
+  background: #57edb0;
+  font-size: 17px;
+}
+#token.error {
+  background: #ff7990;
+  font-size: 16px;
+}
+@media (min-width: 861px) and (min-height: 850px) {
+  .task monkee-character {
+    width: 160px;
+  }
+}
+@media (max-width: 700px) and (max-height: 680px) {
+  .studio {
+    min-height: 560px;
+  }
+  .try {
+    padding-block: 5px;
+  }
+  .task monkee-character {
+    width: 63px;
+  }
+  .label {
+    font-size: 15px;
+  }
+  .assistant {
+    gap: 3px;
+  }
+  .try button {
+    min-height: 30px;
+  }
+}
+@media (max-width: 910px) and (min-width: 701px) {
+  [data-mode='eyes'] .strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+@media (min-width: 550px) and (max-width: 700px) and (max-height: 540px) {
+  .studio {
+    min-height: 384px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 6px;
+  }
+  .seg {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  #logo {
+    width: 30px;
+  }
+  .seg button {
+    min-width: 56px;
+  }
+  #figure {
+    bottom: 0;
+  }
+  .side {
+    bottom: auto;
+    flex-direction: column;
+    gap: 0;
+  }
+  .side button {
+    height: 31px;
+    width: 34px;
+  }
+  #star {
+    --monkee-size: min(94cqh, 55cqw);
+  }
+  .rack {
+    width: 100%;
+    padding: 5px 10px;
+  }
+  .strip,
+  [data-mode='eyes'] .strip {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+  .strip button,
+  [data-mode='eyes'] .strip button {
+    height: 48px;
+    font-size: 12px;
+  }
+  .strip button svg {
+    width: 31px;
+  }
+  .playback {
+    flex-direction: row;
+    gap: 2px;
+  }
+  #hints,
+  #tips button {
+    min-height: 24px;
+  }
+  footer {
+    gap: 3px;
+  }
+  #uses {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1fr;
+  }
+  .try {
+    padding: 8px;
+    gap: 5px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .try button {
+    padding: 0 9px;
+  }
+  .label {
+    width: auto;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .assistant,
+  .task {
+    display: flex;
+    gap: 5px;
+    flex-direction: column;
+  }
+  .assistant monkee-character {
+    width: 50px;
+  }
+  .chat {
+    flex-direction: column;
+  }
+  .task monkee-character {
+    width: 78px;
+  }
+}
+
+/* Switches set the reusable costume. The clapper and the rays are actions. */
+#actions, #gear, #gear button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#actions {
+  gap: 24px;
+  max-width: 100%;
+}
+#gear { gap: 6px; }
+#gear button {
+  padding: 0 14px;
+  min-height: 42px;
+  gap: 7px;
+  background: var(--soft);
+  border-radius: 22px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#gear #direct {
+  color: #201704;
+  background: #ffd358;
+}
+#gear #direct[aria-pressed=true] {
+  color: var(--ink);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1.5px #edaf2f;
+}
+#gear button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 1.5px var(--active);
+}
+#gear button:hover { filter: brightness(1.12); }
+#gear svg { width: 19px; height: 19px; stroke-width: 2.2; flex: none; }
+#gear #mustache svg, #gear #megaphone svg {
+  width: 29px;
+  height: 24px;
+  stroke: none;
+}
+#gear #emphasize svg { color: var(--hi); stroke-width: 3; }
+[data-mode='stage'] #hints {
+  border-left: 1px solid var(--edge);
+  padding-left: 24px;
+}
+[data-mode='stage'] #tips { gap: 22px; }
+[data-mode='stage'] #tip { font-size: 14px; max-width: 318px; }
+:root:not([data-mode='stage']) #gear { display:none; }
+#star[megaphone] { --monkee-rays: var(--hi); }
+@media(max-width:1000px){
+  #actions{ flex-direction:column-reverse; gap:6px; }
+  [data-mode='stage'] #hints{ padding-left:0; border:none; }
+}
+@media(max-width:530px){
+  #gear { width:100%; gap:4px; }
+  #gear button{ flex:1; font-size:12px; min-height:56px; flex-direction:column; gap:1px; padding:4px 7px; border-radius:15px; }
+  #gear svg{ height:23px; }
+  #actions{width:100%; gap:4px}
+  [data-mode='stage'] #tip{font-size:12px}
+}
+@media(max-width:374px){
+  #gear button{ padding:3px 4px; min-height:50px; }
+}
+@media(min-width:550px) and (max-height:585px){
+  #actions{flex-direction:row; gap:10px;}
+  #gear{gap:4px;}
+  #gear button{padding:0 8px; gap:2px;font-size:12px;min-height:33px}
+  [data-mode='stage'] #tips{gap:10px;}
+  [data-mode='stage'] #tips button{font-size:12px;gap:3px}
+  [data-mode='stage'] #hints{border:0;padding:0;}
+  [data-mode='stage'] #tip{font-size:12px;max-width:170px}
+}
+@media(min-width:550px) and (max-width:700px) and (max-height:585px) {
+  [data-mode='stage'] #tips button svg {display:none}
+  #gear button{padding:0 6px;}
+  #gear #mustache svg, #gear #megaphone svg{width:22px}
+}
+@media(max-width:374px) {
+  #embed {padding-inline: 9px; white-space:nowrap;gap:4px;}
+  .tools {gap:0;}
+  #theme{width:36px}
+}
+
+/* Keep English controls stable as the director toggles between Director and Cut! */
+:lang(en) #direct span { min-width: 4em; }
+:lang(en) .strip button { letter-spacing: 0; }
+:lang(en) #code[open] {
+  display: flex;
+  flex-direction: column;
+}
+:lang(en) #code pre { overflow: auto; word-break: normal; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  :lang(en) #gear button { padding-inline: 4px; }
+  :lang(en) .buttons button { padding-inline: 6px; }
+}
+@media (max-height: 630px) {
+  :lang(en) #code { padding: 14px 18px 18px; }
+  :lang(en) #sample { padding: 0; }
+  :lang(en) #sample monkee-character { width: 75px; }
+  :lang(en) #code pre { margin-block: 10px; padding: 12px; font-size: 13px; }
+}
+@media (min-width: 550px) and (max-height: 585px) {
+  :lang(en) #code p { line-height: 1.4; }
+  :lang(en) #sample monkee-character { width: 60px; }
+}
+@media (min-width: 701px) and (max-height: 585px) {
+  :lang(en) #uses .label { flex-direction: row; gap: 6px; width: auto; }
+  :lang(en) .try { padding-block: 8px; }
+  :lang(en) .assistant { gap: 6px; }
+}
+@media (min-width: 550px) and (max-width: 700px) and (max-height: 540px) {
+  :lang(en)[data-mode='eyes'] .strip { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); }
+  :lang(en)[data-mode='eyes'] .strip button { height: 42px; }
+  :lang(en) #gear button { flex-direction: column; gap: 0; padding: 2px 8px; border-radius: 14px; }
+}
+</style>
+<script id="monkee-source">/*! Monkee Core · https://github.com/zxzin/monkee-core
+MIT License
+
+Copyright (c) 2026 zxzin and Monkee Core contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+"use strict";(()=>{var Ue={curious:{caution:.68,lean:1,spring:1},careful:{caution:1,lean:.55,spring:.77},playful:{caution:.36,lean:1.3,spring:1.28}};function Pe(){return{time:-1/0,startleAt:-1/0,nearSince:1/0,previousDistance:1/0,fright:0,visits:0,x:0,y:0,angle:0,ear:0,hat:0,gaze:{x:0,y:0}}}function Se({temperament:e,seed:t}){let s=Ue[e],i=Number.isFinite(t)?t*1.794:0,n=Pe();function a(){n=Pe()}function o(r,l){r<n.time&&a();let h=r-n.time,d=Math.min(100,Number.isFinite(h)?h:16),p=(c,I,pt)=>I+(c-I)*Math.exp(-d*s.spring/pt),g=r*.001+i,f=l&&Number.isFinite(l.x)&&Number.isFinite(l.y)?l:void 0,b="idle";if(r-n.startleAt>8e3&&(n.visits=0),f){let c=Math.hypot(f.x,f.y),I=(n.previousDistance-c)*1e3/Math.max(1,h);h<=180&&Number.isFinite(n.previousDistance)&&n.previousDistance>1.45&&c<=1.45&&I>5&&r-n.startleAt>570&&(n.fright=s.caution/(1+.85*n.visits++),n.startleAt=r),n.nearSince=c<=1.18&&Math.abs(I)<3?Math.min(n.nearSince,r):1/0,n.previousDistance=c,b=r-n.startleAt<390?"recoil":r-n.nearSince>480?"relax":"curious"}else n.previousDistance=n.nearSince=1/0;let w=Math.max(-1,Math.min(1,f?.x??0)),y=b==="recoil"?n.fright*Math.sin((r-n.startleAt)*Math.PI/390):0,C=b==="relax",R=C?1.65:1,x=n.y;n.x=p(n.x,w*(.106*s.lean*R-y*.38),y?53:138),n.y=p(n.y,y*.157+(C?-.055:0)+.016*Math.sin(g*2.8),95),n.angle=p(n.angle,w*(6.5*R*s.lean-23*y)+Math.sin(g*2.2)*.72,y?66:167);let q=n.angle*Math.PI/180,S=f?f.x-n.x:0,A=f?f.y-n.y:0,H=S*Math.cos(q)+A*Math.sin(q),Q=A*Math.cos(q)-S*Math.sin(q),V=Math.hypot(H,Q,1.12);n.gaze={x:p(n.gaze.x,.218*H/V,71),y:p(n.gaze.y,.128*Q/V,71)};let O=Math.max(-.09,Math.min(.09,(n.y-x)*45/Math.max(8,d)));return n.ear=p(n.ear,-.1*y+(C?.052:0)-O,41),n.hat=p(n.hat,-y*.185-O*2.4,72),n.time=r,{intent:b,gaze:n.gaze,x:n.x,y:n.y,angle:n.angle,ear:n.ear,hat:n.hat}}return{step:o,reset:a}}var ts=[[0,.27,.72,-.18],[.27,.22,.5,.32],[.5,.36,.94,.68],[1.06,.26,.72,.5],[1.31,.21,.45,.12],[1.53,.4,.86,-.46],[2.33,.18,.56,-.44],[2.5,.26,.77,-.07],[2.77,.29,.64,.36],[3.08,.45,1,.85],[3.68,.32,.77,-.54]],es=[[.33,.23,.82,-.42],[.58,.19,.66,.24],[.88,.51,1,.83]];function Te(e,t){let s=t?e:e%4.36;for(let[i,n,a,o]of t?es:ts){let r=(s-i)/n;if(r<0)break;if(r<1)return{level:a*Math.sin(Math.PI*r**.72)**.72,pitch:o+.14*Math.sin(2*Math.PI*r)}}return{level:0,pitch:0}}var oe=["idle","listening","thinking","speaking","working","success","error","sleeping"],ce=["emphasize","wink","wave","jump","nod","pet","tap","ear","wake","tug","hat","dizzy"],F=(e,t=0,s=1)=>Math.max(t,Math.min(s,e)),{PI:Zt,sin:G,cos:qt,exp:$e,abs:ae}=Math,Ee={emphasize:1.76,wink:.58,wave:1.45,jump:.94,nod:.76,pet:1.05,tap:.68,ear:.78,wake:.95,tug:.8,hat:.76,dizzy:1.68},ct=e=>(e=F(e),e*e*(3-2*e)),lt=e=>G(Zt*F(e)),Le=e=>ct(e/.055)*(1-ct((e-.078)/.102)),nt=(e,t,s)=>e<0?0:G(t*e)*$e(-s*e),ze=(e,t,s)=>e+(t-e)*s;function le(e,t){let s=Se({temperament:e,seed:t}),i=0,n=0,a,o,r=0,l=1,h=-1,d=0,p=0,g=!0,f=2.05+1.3*ae(G(t*12.87)),b=0,w=0,y=0,C=0,R=0,x=0,q=0,S={dx:0,dy:0,angle:0,squash:0,reach:0,lift:0,curl:0,tx:1.4,ty:.5,gx:0,gy:0},A=t*1.37,H=!1,Q=0,V=0,O=0,c=0,I=0;function pt(tt,P=1,it=!1){H=it,r=i,o=tt,l=P}function Jt(){s.reset(),o=void 0,g=!0}function Ht(tt,P,it=!1){let M=P.reduced||P.preview;M||(i+=tt),a!==P.state&&(n=i,a=P.state);let z=M?0:i,j=M?1.12:z-n,T=z-r;o&&T>=Ee[o]&&(o=void 0);let Qt=a==="sleeping",Mt=!M&&!Qt?P.pointer:void 0;Mt&&g&&(b=z),g=!Mt;let B=s.step(z*1e3,Mt),v=!!Mt,Z=v?B.gaze.x:0,$=v?B.gaze.y:0,rt=v?B.x:0,_=v?B.y:0,E=v?B.angle:0,mt=v?B.ear:0,at=0,Vt=v?B.hat:0,bt=0,vt=1.45,kt=.46,Y=0,et=0,gt=0,Kt=1,Ut=1,L="neutral",Ot=!1,D="none",st=0,te=1,Me=M?0:G(z*2.45+A),wt=o==="emphasize"&&!M,ee=a==="speaking"||wt,ve=ee?Te(wt?T:j,wt):{level:0,pitch:0},ft=ee?F(P.level??ve.level):0;switch(a){case"idle":{if(!v&&!M){let u=(z+A*.3)%7.9,m=ct((u-3.1)/.14)*(1-ct((u-4.07)/.2)),ot=Math.floor((z+A*.3)/7.9)%2?-1:1;Z=.115*m*ot,$=-.05*m,E=1.15*G(z*1.65+A)+ot*m*3.5,at=.088*nt(u-3.15,22,5),Y=.14*G(z*2.7+A)+m*.18,et=.16*qt(z*2.8+A)}else v&&(Y=.24*lt((z-b)/.66)+.28*Math.max(0,-$*5),at=.048*nt(z-b,24,4),B.intent==="recoil"&&(L="surprise",D="alert",st=.9,Y=.68),B.intent==="relax"&&!P.pressing&&(E*=.55,$*=.73));break}case"listening":{E+=-9+1.45*Me,rt-=.066,_-=.033,at=-.111-.045*G(j*5.6),bt=.35,vt=1.54,kt=.27,Y=.32,v||(Z=-.09,$=-.055),Kt=1.06,Ut=.87,D="listen",st=1,te=-1;break}case"thinking":{let u=M?1:Math.tanh(3*qt(j*2.08));Z=.165*u,$=-.13,E=7.5*u,L="suspect",Ot=u<0,bt=.98,vt=1.032,kt=.48+.068*G(j*5.4),et=.95,D="dots",st=1;break}case"speaking":{let u=F(ft);gt=.062*(u-.45),_=-u*.083,E+=G(j*5.5)*3.5,at=-.055*u,Y=u*.65,bt=.26,et=.4*u,Kt=1+.15*u,Ut=1-.29*u,D="voice",st=u;break}case"working":{let u=Math.tanh(2.1*G(j*4.25+.41));Z=u*.156,$=.093,E=u*3.6,_=.045,L="focus",bt=.9,vt=1.42+.17*u,kt=.21+ae(G(j*7.6))*.29,et=-.22,at=.038*u,D="work",st=1;break}case"success":{L="smile",_=-.055,E=-6,bt=.98,vt=1.62,kt=-.64+.092*G(z*5.6),et=.49,mt=-.061,D="spark",st=1,M||(_-=.24*lt((j-.08)/.45),gt+=.074*nt(j,15,3.4));break}case"error":{L="sad",E=6,_=.067,mt=.128,Z*=.48,$=.058,Y=-.225,et=.48,gt=.028,M||(rt+=.22*nt(j,29,4.6),E+=14*nt(j,27,4.5));break}case"sleeping":{let u=M?0:G(j*1.85);L="sleep",E=12+1.8*u,_=.128+.024*u,mt=.104,et=.81,Y=-.13,gt=.077+.017*u,D="sleep",st=1;break}}if(P.expression!=="auto"&&(L=P.expression,Ot=!1,Z*=.5,$*=.5),o&&!M){let u=T/Ee[o],m=ct(u*7)*(1-ct((u-.72)/.28));switch(o){case"emphasize":E=-5*m-4*ft,rt=-.035*ft,_=.06*lt(T/.26)-.103*ft,gt=.06*(m-1.6*ft),Vt-=.084*ft,at=.05*ft,P.expression==="auto"&&(L=T<.22?"focus":ft>.78?"surprise":"neutral"),D="none";break;case"wave":bt=m,vt=1.62+.17*G(u*Zt*6),kt=-.55+.15*qt(u*Zt*6),et=-.66*G(Zt*6*u),E-=9*m,at-=.042*m,Z*=.48,$*=.48,u>.19&&u<.79&&(L="smile"),D="wave",st=m;break;case"jump":{let It=F((T-.145)/.456);_+=.055*lt(T/.145)-1.32*It*(1-It),gt+=.108*lt(T/.145)-.062*lt(It)+.164*nt(T-.601,23,9),E+=9*G(2*Zt*It),Y=.74*lt(It),et=.48*m,Vt-=.107*lt((T-.235)/.496),u<.14||T>.59&&T<.72?L="squeeze":T<=.59&&(L="smile");break}case"nod":_+=.12*lt(u*2.3)+.073*lt((u-.434)*2.3),E+=m*4,$+=.081*m,gt+=.043*m;break;case"wink":case"ear":{u<.68&&(L="wink",Ot=l<0),E+=l*m*10,at+=l*.29*nt(T,22,4.7),et+=m*.62,Y+=m*.35,mt+=.04*m,D="wink",te=l,st=m;break}case"hat":Vt-=.25*lt(u*1.62),E+=7*m,$=-.118*m,u<.46&&(L="surprise");break;case"pet":u<.88&&(L="smile"),E+=4*m,mt+=.063*m,Y=.56*m,D="love",st=m;break;case"tap":case"wake":gt+=.132*nt(T,21,6),_+=.119*nt(T,17,5.9),E+=l*12*nt(T,15,4.9),Y=.55*m,u<.19?L="squeeze":u<.76&&(L=o==="tap"?"smile":"surprise");break;case"dizzy":L="dizzy",Z=$=0,E=14*G(T*12)*m,rt=.097*qt(T*12)*m,Y=.58*m,at=.1*G(T*15);break;case"tug":let ot=H?T:T-.346;H||(bt=ct(u*2.65)*(1-ct((u-.43)*7)),vt=1.92,kt=.9,et=-.45*m,Y=-.81*nt(ot,21,6),E+=7*bt,Z=.165,$=.092),E+=-l*18*nt(ot,18,5.2),at+=.17*nt(ot,22,4),ot<0?L="surprise":ot<.34&&(L="squeeze");break}}if(L==="dizzy"&&!M&&(Z+=.039*qt(z*13),$+=.033*G(z*13)),P.pressing&&!M&&(L="smile",E=F((Mt?.x??0)*12,-13,13),_=.064,Z*=.48,$*=.58,Y=.53+.18*G(z*10),et=.5,mt=.07,D="love",st=1),P.drag&&!M){let u=Math.sign(P.drag.x)||1;Z=.195*u,$=F(P.drag.y*.13,-.1,.135),rt=F(P.drag.x*.06,-.115,.115),E=u*8,L="surprise",D="none",st=0}let ke=L==="smile";p=M||it?Number(ke):F(p+tt*(ke?4:-6));let Bt=ct((p-.24)/.76);Z*=1-.5*Bt,$=ze($,.4*$-.022,Bt),mt-=.046*Bt,M&&(rt*=.45,_*=.58,E*=.72);let At=(u,m,ot)=>it||M?m:ze(u,m,1-$e(-tt*ot)),se=(u,m,ot)=>M||it?Number(m):F(u+(m?tt:-tt)/ot),we=!P.occupied&&(!!P.megaphone||wt&&T<1.58);Q=se(Q,!!P.mustache,.17),V=P.occupied?0:se(V,we,.2),O=se(O,we&&!P.drag&&(wt&&T<1.4||a==="speaking"),.31);let Ae=wt?F(1.22*ft):ft;c=At(c,Ae,Ae>c?44:26),c<.002&&(c=0),I=At(I,ee?P.pitch??ve.pitch:0,19),V&&D==="voice"&&(D="none");let Ke={dx:rt,dy:_,angle:E,squash:gt,reach:bt,lift:Y,curl:et,tx:vt,ty:kt,gx:Z,gy:$};for(let u of Object.keys(S)){let m=u==="gy"||u==="gx"?41:u==="squash"?42:u==="angle"?16:u==="dy"?32:20;S[u]=At(S[u],Ke[u],m)}let ne=M||it?0:F((S.dy-x)/Math.max(tt,.008),-2,2),ie=M||it?0:F((S.angle-q)/Math.max(tt,.008),-130,130);w=At(w,mt-at-ne*.072+ie*94e-5,21),y=At(y,mt+at-ne*.072-ie*94e-5,24),C=At(C,Vt-Math.max(0,ne)*.077,21),R=At(R,-ie*.052,15),x=S.dy,q=S.angle;let re=!M&&!P.drag&&!P.pressing&&(L==="neutral"||L==="focus"||L==="suspect");return re?z>=f&&(h=z,d++,f=z+2.35+2.55*ae(G(A+d*8.9)),d%4===2&&(f=z+.275)):(h=-1,f=Math.max(f,z+.22)),{...S,earL:w,earR:y,hat:C,hatAngle:R,face:L,sticker:ct(Q),carry:ct(V),raise:ct(O),voice:c,pitch:I,calling:wt,blush:Bt,flip:Ot,l:Kt,r:Ut,accent:D,amount:st,accentSide:te,breath:Me,blinkL:re?Le(z-h):0,blinkR:re?Le(z-h-.012):0,t:M?.25:z,action:M?void 0:o,intent:Qt?"sleeping":B.intent}}return{step:Ht,play:pt,resetInput:Jt,stopAction:()=>{o=void 0}}}var pe=["auto","neutral","smile","wink","suspect","focus","surprise","squeeze","love","star","sad","sleep","dizzy"],{PI:X,sin:W,cos:N,abs:He}=Math,ht=48,Rt=.125,St=e=>Array.from({length:ht},(t,s)=>e(s)),Pt=(e,t,s=0,i=0)=>St(n=>{let a=n*X*2/ht,o=Math.min(e,t),r=o*W(a)+(e-o)*Math.max(-1,Math.min(1,10*W(a))),l=-o*N(a)-(t-o)*Math.max(-1,Math.min(1,10*N(a)));return[r*N(s)-l*W(s),r*W(s)+l*N(s)+i]});function Qe(e){return St(t=>t<8?e(t/8,-X/2):t<16?e(1,(t-8)*X/8-X/2):t<32?e(1-(t-16)/8,X/2):t<40?e(-1,(t-32)*X/8+X/2):e((t-48)/8,-X/2))}function he(e,t=0,s=.225,i=.067,n=0){let a=s-i;return Qe((o,r)=>{let l=Math.atan2(4*e*o+t,a)+r;return[a*o+i*N(l),e*(2*o*o-1)+t*o+n+i*W(l)]})}function Ie(e,t=1){if(t<=.24){let g=t/.24,f=Rt+(.137-Rt)*g,b=e*(f-Rt);return Pt(f,.3+(.137-.3)*g).map(([w,y])=>[w+b,y])}let n=(t-.24)/(1-.24),a=.137+(.065-.137)*n,o=.154*n,r=.092*n**2.5,l=(o*o+r*r)/(2*r),h=Math.asin(o/l),d=-e*.077*n,p=e*(o*N(d)+a-Rt);return Qe((g,f)=>{let b=h*g,w=a+.009*n*N(X*g/2)**2,y=l*W(b)+w*N(b+f),C=l*(1-N(b))-r+w*W(b+f);return[p+y*N(d)-C*W(d),.081*n+y*W(d)+C*N(d)]})}function ss(e,t){switch(e){case"neutral":return Pt(Rt,.3);case"smile":return Ie(t);case"sleep":return he(-.045,0,.19,.049,.082);case"wink":return t===1?he(.025,-.025,.206,.052):Pt(.126,.302,-.06,-.025);case"suspect":return t===-1?Pt(.133,.295,-.07,-.041):Pt(.158,.09,-.19,.068);case"focus":return Pt(.143,.187,t*.33,.035);case"surprise":return Pt(.163,.327);case"squeeze":return St(s=>{let i=s*2*X/ht-X/2,n=W(i);return[t*(.264*He(n)-.132)+.073*W(i)*.1+.077*N(i)/Math.sqrt(1-.84*n*n),n*.226]});case"love":return St(s=>{let i=2*X*s/ht;return[.247*W(i)**3,-.014*(13*N(i)-5*N(2*i)-2*N(3*i)-N(4*i))-.038]});case"star":return St(s=>{let i=2*X*s/ht,n=.112+.147*Math.pow(N(2*i),8);return[W(i)*n,-1.09*N(i)*n]});case"dizzy":return St(s=>{let i=s<24?s/23:(47-s)/23,n=-X/2+i*X*3,a=.219-.169*i+(s<24?.031:-.031);return[N(n)*a,W(n)*a]});case"sad":return he(.021,t*.081,.174,.071,.046)}}var Ce=new Map;function ue(e,t,s=!1){let i=e+t+s,n=Ce.get(i);return n||(n=ss(e,s?-t:t),s&&(n=n.map((a,o)=>{let[r,l]=n[(ht-o)%ht];return[-r,l]})),Ce.set(i,n)),n}var de=e=>Math.round(e*1e4)/1e4;function ns(e){let t=(i,n)=>de((e[i][n]+e[(i+1)%ht][n])*.5),s="M"+t(ht-1,0)+" "+t(ht-1,1)+"Q";for(let i=0;i<ht;i++)s+=de(e[i][0])+" "+de(e[i][1])+" "+t(i,0)+" "+t(i,1)+" ";return s+"Z"}function fe(e){let t=ue("neutral",e).map(([h,d])=>[h,d]),s=0,i="",n=!0,a="neutral",o=!1,r=0,l=28;return(h,d,p,g=!1,f=!1)=>{let b=h!==a||g!==o;if(!f&&!n&&!b&&p===0)return i;let w=ue(h,e,g),y=ue("sleep",e);b&&(l=a==="smile"&&h==="neutral"?18:28);let C=f?1:1-Math.exp(-d*l),R=b&&r>0&&p===0,x=h==="smile"?1:h==="neutral"?0:void 0;(x===void 0||R)&&(s=void 0);let q;x!==void 0&&s!==void 0&&s!==x&&!f&&(s+=(x-s)*C,q=Ie(e,s));let S=0,A=St(H=>{let Q=t[H],V=w[H],O=y[H];for(let c=0;c<2;c++)R&&(Q[c]+=((c===0?O[0]:O[1]*.59)-Q[c])*r),Q[c]=q?q[H][c]:Q[c]+(V[c]-Q[c])*C,S=Math.max(S,He(V[c]-Q[c]));return[Q[0]+(O[0]-Q[0])*p,Q[1]+(O[1]*.59-Q[1])*p]});return S<=3e-4&&(s=x),n=S>3e-4||p>0,a=h,o=g,r=p,i=ns(A)}}var jt="M.56.70C.48 1.05.79 1.35 1.1 1.23C1.34 1.14 1.38.94 1.28.79",is={x:.56,y:.7},k=(e,t)=>({x:e,y:t}),me=(e,t,s)=>e+(t-e)*s,qe=(e,t,s)=>k(me(e.x,t.x,s),me(e.y,t.y,s)),_t=(e,t=-1)=>Math.max(t,Math.min(1,e)),Dt=[k(.48,1.05),k(.79,1.35),k(1.1,1.23),k(1.22,1.185),k(1.29,1.1125),k(1.3175,1.0325),k(1.345,.9525),k(1.33,.865),k(1.28,.79)],rs=[k(.5,1.05),k(.84,1.43),k(1.3,1.19),k(1.61,1.07),k(1.96,.78),k(2.03,.57),k(2.09,.36),k(1.96,.27),k(1.83,.37)],as=[k(.62,1.1),k(.13,1.47),k(-.58,1.33),k(-1.16,1.23),k(-1.89,.85),k(-2,.62),k(-2.12,.4),k(-1.98,.29),k(-1.83,.37)];function Yt({side:e,reach:t=0,lift:s=0,curl:i=0,mirror:n=!1,target:a}={}){t=_t(t,0),s=_t(s),i=_t(i);let o=n?-1:1;if(!t&&!s&&!i&&!n)return{d:jt,tip:Dt[8]};let r=_t((e??o)*o),l=(r+1)/2,h=a&&k(a.x*o,a.y),d=Dt.map((b,w)=>{let y=(w+1)/Dt.length,C=y*y,R=qe(as[w],rs[w],l),x=qe(b,R,t);if(x.y-=s*.58*C,w>=6){let q=(w-5)/3;x.x-=i*.18*q*me(1,r,t),x.y+=i*.12*q}return x});if(h&&t){let b=d[8],w=h.x-b.x,y=h.y-b.y;d.forEach((C,R)=>{let x=(R+1)/Dt.length,q=t*x*x*(3-2*x);C.x+=w*q,C.y+=y*q})}let p=b=>`${+(b.x*o).toFixed(4)} ${+b.y.toFixed(4)}`,g=d[8],f=[0,3,6].map(b=>"C"+d.slice(b,b+3).map(p).join(" ")).join("");return{d:"M"+p(is)+f,tip:k(+(g.x*o).toFixed(4),+g.y.toFixed(4))}}var be=["none","cap","beret","beanie","bucket","fedora"],os={none:"",cap:`<g data-hat="" transform="translate(-1.274 -1.9203329139715484) scale(0.026)">
+    <g data-hat-style="cap" data-hat-accessory="none" transform="rotate(0 49 46)">
+      <path data-hat-part="visor" d="M67 39H88L97 45Q95 48 88 48H65Z" fill="#eda83e"/>
+      <path data-hat-part="crown" d="M23 43V33Q23 19 43 19H59Q77 22 77 41L73 46H25Z" fill="#ffd358"/>
+      <path data-hat-part="cap-panel" d="M51 19H59Q77 22 77 41H65Q65 23 51 19Z" fill="#eda83e"/>
+      <rect data-hat-part="binding" x="23" y="41" width="52" height="6" rx="2" fill="#ffd358"/>
+    </g>
+  </g>`,beret:`<g data-hat="" transform="translate(-1.3 -1.9912325327644536) scale(0.026)">
+    <g data-hat-style="beret" data-hat-accessory="none" transform="rotate(0 50 46)">
+      <path data-hat-part="slouch" d="M21 43C5 40 4 25 24 18C45 11 81 13 87 27C93 40 75 43 58 45Z" fill="#ff756b"/>
+      <path data-hat-part="fitted-opening" d="M25 39Q47 45 74 38L73 46Q48 51 27 46Z" fill="#de494c"/>
+    </g>
+  </g>`,beanie:`<g data-hat="" transform="translate(-1.3 -1.8634614159956486) scale(0.026)">
+    <g data-hat-style="beanie" data-hat-accessory="none" transform="rotate(0 50 46)">
+      <path data-hat-part="crown" d="M27 37V21Q27 7 42 5Q63 3 71 17L75 37Z" fill="#a787fa"/>
+      <rect data-hat-part="rolled-cuff" x="22" y="34" width="56" height="14" rx="5" fill="#8056e7"/>
+      <path data-hat-part="knit" d="M40 14H43V31H40ZM54 13H57V31H54Z" fill="#8056e7"/>
+    </g>
+  </g>`,bucket:`<g data-hat="" transform="translate(-0.9534203162780613 -1.6059675668954032) scale(0.019068406325561227)">
+    <g data-hat-style="bucket" data-hat-accessory="none" transform="rotate(0 50 40)">
+      <path data-hat-part="crown" d="M31 14Q50 10 69 14L78 39H22Z" fill="#5c98ff"/>
+      <path data-hat-part="band" d="M24 30Q50 35 76 30L78 39Q50 44 22 39Z" fill="#325dd0"/>
+      <path data-hat-part="sloping-brim" d="M22 38L11 51Q50 58 89 51L78 38Q50 44 22 38Z" fill="#5c98ff"/>
+    </g>
+  </g>`,fedora:`<g data-hat="" transform="translate(-1.3 -1.8676907216494842) scale(0.026)">
+    <g data-hat-style="fedora" data-hat-accessory="none" transform="rotate(0 50 43)">
+      <path data-hat-part="flat-brim" d="M9 42Q50 38 91 42L91 47Q50 51 9 47Z" fill="#f6e4ad"/>
+      <path data-hat-part="pinched-crown" d="M25 43L30 8L44 13L56 6L70 9L75 43Z" fill="#f6e4ad"/>
+      <path data-hat-part="ribbon" d="M26 32H74L75 43H25Z" fill="#a55937"/>
+    </g>
+  </g>`},cs="M0-.42A.42.42 0 1 1 0 .42A.42.42 0 1 1 0-.42ZM0-.265A.265.265 0 1 0 0 .265A.265.265 0 1 0 0-.265Z";function Ze(e,t){let s=/^#[\da-f]{6}$/i.test(e)?e:"#42d9bc",[i,n,a]=[1,3,5].map(l=>parseInt(s.slice(l,l+2),16)),o=i*.2126+n*.7152+a*.0722<75?"#F4F7FB":"#000000",r=[-1,1].map(l=>`<g data-ear="" transform="translate(${l*1.01} -.27)"><path d="${cs}" fill="${s}" fill-rule="evenodd"/></g>`).join("");return`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <path data-tail="" d="${jt}" fill="none" stroke="${s}" stroke-width=".19" stroke-linecap="round"/>
+    ${r}
+    <ellipse data-head="" rx=".98" ry="1.02" fill="${s}"/>
+    <g data-eyes="" fill="${o}"><g data-eye-side="left"></g><g data-eye-side="right"></g></g>
+    ${os[t]}
+  </svg>`}var Lt=(e,t,s)=>Math.max(t,Math.min(e,s)),ye=e=>+e.toFixed(4)+0,Xt=e=>e*e*(3-2*e);function Re(e,t,s){let i=Lt(e,t+.18,s-.18);return i+.18*Math.tanh((e-i)/.18)}function ge(e){let t=Xt(Lt((Math.abs(e)-.86)/.62,0,1));return 1.16-.25*e*e-2*t}function je(e){let t=e.match(/-?(?:\d*\.)?\d+/g).map(Number);if(e===jt){let[s,i,n,a,o,r,l,h]=t.slice(6);t.splice(8,6,(s+n)/2,(i+a)/2,(s+2*n+o)/4,(i+2*a+r)/4,(s+3*n+3*o+l)/8,(i+3*a+3*r+h)/8,(n+2*o+l)/4,(a+2*r+h)/4,(o+l)/2,(r+h)/2,l,h)}return t}function ls(e,t){let s=t.x-e.tip.x,i=t.y-e.tip.y,n=Xt(Math.min(1,Math.hypot(s,i)/.81));if(!n)return e;let a=je(e.d),o=je(Yt({mirror:a[0]<0,side:Lt(t.x,-1,1),reach:1,curl:.65,target:t}).d);for(let l=1;l<9;l++){let h=Xt((l-1)/7);for(let d of[0,1]){let p=l*2+d,g=a[p]+h*(d?i:s);a[p]=ye(g+n*(o[p]-g))}}return a[18]=t.x,a[19]=t.y,{d:"M"+a.slice(0,2).join(" ")+[2,8,14].map(l=>"C"+a.slice(l,l+6).join(" ")).join(""),tip:t}}function Ge(e,t,s,i,n){let a=n?81:9,o=n?0:18,r=Math.exp(-a*i),l=Math.cos(o*i),h=o?Math.sin(o*i)/o:i,d=e-s;return[s+r*(l*d+h*(t+a*d)),r*(l*t-h*((o*o+a*a)*d+a*t))]}function Ne(){let e=0,t=0,s=0,i=0,n=!1,a;function o(){e=t=s=i=0,a=void 0,n=!1}function r(l,h,d){let p=!!d&&Number.isFinite(d.x)&&Number.isFinite(d.y);if(!a&&!p)return h;l=Number.isFinite(l)?Lt(l,0,2):0;let{x:g,y:f}=h.tip,b=0,w=0;if(p){a&&(e+=a.x-g,t+=a.y-f);let x=Re(d.x,-1.94,1.94);b=x-g,w=Math.max(ge(x),Re(d.y,-1.25,1.62))-f}else if(n){let x=Math.max(1,Math.hypot(s,i)/8);s/=x,i/=x}if(n=p,[e,s]=Ge(e,s,b,l,p),[t,i]=Ge(t,i,w,l,p),!p&&Math.hypot(e,t,s/20,i/20)<1e-4)return o(),h;a=h.tip;let y=Lt(g+e,Math.min(g,-1.94),Math.max(g,1.94)),C=Math.max(0,ge(g)-f)*(1-Xt(Math.min(1,Math.hypot(e,t)/.5))),R=Lt(Math.max(f+t,ge(y)-C),Math.min(f,-1.25),Math.max(f,1.62));return ls(h,{x:ye(y),y:ye(R)})}return{step:r,reset:o}}var{sin:Gt,cos:Wt,PI:Oe}=Math,J=e=>Math.round(e*1e4)/1e4,Fe=(e,t)=>`translate(${J(e)} ${J(t)})`,zt={x:.83,y:.455};function Be(e){let t=-.16+.328*Math.max(e.l,e.r);return e.gy+Math.max(.38+.092*e.voice,t+.19+.095*e.voice)}var Ve=`
+  <path fill="#ffda3f" d="M-4-1 C1-15 16-18 28-7 C40 4 54 4 58-6 Q59-10 56-11 Q53-12 54-14 C65-17 66 1 53 10 C36 23 10 22-4 5Z"/>
+  <path fill="#9d5727" d="M58-6 Q59-10 56-11 Q53-12 54-14 C58-15 61-12 62-9Z"/>
+  <g fill="#c37625"><circle cx="38" cy="10" r="1.6"/><circle cx="43" cy="8" r="1.05"/></g>`,hs=`
+  <path data-horn-handle fill="#67372c" d="M77 19L92 17L94 56Q94 62 88 62H82Q77 62 77 56Z"/>
+  <path fill="#f49b35" d="M77 25L93 24V34H77Z"/>
+  <path fill="#874626" d="M0-3Q0-7 5-7L20-3L18 9L3 5Q0 5 0 2Z"/>
+  <path fill="#ffb12b" d="M12-5Q15-7 19-5C48 9 83-9 109-51L142 12C109 41 45 38 13 9Q9 5 12-5Z"/>
+  <path fill="#ffda44" d="M14-5Q16-7 20-5C52 5 81-9 109-51L133-4C95 29 42 29 13 6Z"/>
+  <path fill="#fff299" d="M25 0C56 6 84-11 103-33C88-6 56 15 25 3Q23 2 25 0Z"/>
+  <path fill="#e78c22" d="M12-5L17-6Q21 2 17 12L12 9Q9 4 12-5Z"/>
+  <g transform="translate(125 -19) rotate(-26)">
+    <ellipse rx="20" ry="38" fill="#e78a21"/>
+    <ellipse cx="3" rx="19" ry="38" fill="#ffe46a"/>
+    <ellipse cx="4" rx="13" ry="30.5" fill="#874231"/>
+    <ellipse cx="2" rx="10.5" ry="24.5" fill="#482638"/>
+    <path fill="#f69337" d="M-8-9H0Q7-8 6 0Q6 9 0 9H-8Q-10 0-8-9Z"/>
+    <ellipse fill="#ffdc51" rx="4.6" ry="8.8"/>
+  </g>
+  <g fill="#ae671f"><circle cx="51" cy="15" r="1.9"/><circle cx="59" cy="18" r="1.45"/><circle cx="60" cy="11" r="1.1"/></g>
+  <g data-rays="" fill="none" stroke="var(--monkee-rays,#ffbd39)" stroke-linecap="round">
+    <path/><path/><path/>
+  </g>`;function _e(e){let t=e.raise,s=.012+e.gx*.55,i=(1-t)*.605+t*s,n=(1-t)*(.916+.028*e.breath)+t*(Be(e)+(.204+.018*e.pitch)*e.sticker),a=.64+.32*t,o=-33*(1-t)+t*(3-e.pitch*5-e.voice*2),r=o*Oe/180;return{target:{x:i+a*(zt.x*Wt(r)-zt.y*Gt(r)),y:n+a*(zt.y*Wt(r)+zt.x*Gt(r))},scale:a,degrees:o}}function De(e){e.insertAdjacentHTML("beforeend",`
+    <g data-mustache="" display="none"><g>${Ve}</g><g>${Ve}</g></g>
+    <g data-megaphone="" display="none">${hs}</g>
+    <path data-grip="" display="none" fill="none" stroke-width=".19" stroke-linecap="round"/>`);let t=e.querySelector("[data-mustache]"),s=e.querySelector("[data-megaphone]"),i=e.querySelector("[data-grip]"),n=s.querySelector("[data-rays]");i.setAttribute("stroke",e.querySelector("[data-tail]").getAttribute("stroke"));function a(r,l){let h=l?"inline":"none";r.getAttribute("display")!==h&&r.setAttribute("display",h)}function o(r,l,h){if(a(t,r.sticker>0),r.sticker){let S=.0083*(r.sticker+.18*Gt(Oe*r.sticker)),A=r.voice;t.setAttribute("transform",Fe(.55*r.gx,Be(r))+` scale(${J(S)})`);for(let H=0;H<2;H++){let Q=2*H-1,V=(Q*r.pitch*1.5-7.5)*A;t.children[H].setAttribute("transform",`scale(${Q} 1) translate(${J(2.2*A)} 0) rotate(${J(V)}) scale(${J(1-.07*A)} ${J(1+.12*A)})`)}}if(a(s,!!l),a(i,!!l),!l)return;let{target:d,scale:p,degrees:g}=l,f=p*r.carry;s.setAttribute("transform",Fe(h.tip.x,h.tip.y)+` rotate(${J(g)}) scale(${J(f*.01)}) translate(${-zt.x*100} ${-zt.y*100})`);let b=h.d.lastIndexOf("C"),w=h.d.slice(0,b).split(/[C ]/).slice(-2);i.setAttribute("d","M"+w.join(" ")+h.d.slice(b));let C=r.raise>.985&&r.carry===1&&Math.hypot(h.tip.x-d.x,h.tip.y-d.y)<.025&&r.voice>.035;if(a(n,C),!C)return;let R=r.voice,x=.32+.2*R,q=-.26-r.pitch*.13;n.setAttribute("stroke-width",String(J(4+2.7*R)));for(let S=0;S<3;S++){let A=S-1,H=q+A*x,Q=131+31*Wt(H),V=-19+29*Gt(H)+7*A,O=(S===1?1:.67)*(9+(r.calling?37:29)*R);n.children[S].setAttribute("d",`M${J(Q)} ${J(V)}l${J(O*Wt(H))} ${J(O*Gt(H))}`)}}return o}var $t=(e,t)=>e.querySelector(t),yt=e=>Math.round(e*1e4)/1e4,U=(e,t)=>e.setAttribute("transform",t),dt=(e,t)=>`translate(${yt(e)} ${yt(t)})`,ut=e=>String(yt(e)),Tt=(e,t)=>Array.from({length:e},(s,i)=>t(i)).join(""),{sin:K,cos:Nt,PI:Ye}=Math,Xe={dots:Tt(3,e=>`<circle cx="${.95+.246*e}" cy="-1.38" r=".076"/>`),listen:Tt(2,e=>`<path d="M${-1.528-e*.173} ${-.44-e*.095}q${-.125-e*.11} ${.222+e*.095} 0 ${.444+e*.19}" stroke="currentColor" fill="none" stroke-width=".062"/>`),voice:Tt(4,e=>`<rect x="${1.48+.137*e}" width=".084" rx=".042" y="-.26" height=".52"/>`),spark:Tt(3,e=>'<path d="M0-.193Q.029-.028.155 0Q.029.028 0 .193Q-.029.028-.155 0Q-.029-.028 0-.193"/>'),love:Tt(2,()=>'<path d="M0 .19C-.452-.088-.118-.301 0-.126C.118-.301.452-.088 0 .19" fill="#ff6685"/>'),work:Tt(3,e=>`<rect x="${1.34+e*.179}" y="-.07" height=".095" width=".144" rx=".042"/>`),sleep:'<path d="M1.10-1.28h.22l-.22.24h.22m.01-.72h.29l-.29.30h.29" fill="none" stroke-width=".067" stroke="currentColor" stroke-linejoin="round"/>'};for(let e of["wave","alert","wink"])Xe[e]=Tt(3,()=>'<path d="M0 0l.145-.074" stroke="currentColor" fill="none" stroke-width=".055"/>');function us(e){let t="";return s=>{let{accent:i,t:n,amount:a}=s;if(i!==t&&(e.innerHTML=Xe[i]||"",t=i),!!e.childElementCount){U(e,"scale("+s.accentSide+" 1)"),i==="listen"&&U(e,"scale(1 1)"),e.setAttribute("opacity",ut(i==="voice"?1:a));for(let o=0;o<e.children.length;o++){let r=e.children[o],l=n*5-o*1.34;switch(i){case"dots":U(r,dt(0,-.112*Math.max(0,K(l)))),r.setAttribute("opacity",ut(.65+.35*K(l)));break;case"work":case"listen":r.setAttribute("opacity",ut(.56+.44*K(l)));break;case"voice":U(r,`translate(0 .03) scale(1 ${ut(.21+.94*a*(.5+.5*K(l*2.5)))})`);break;case"spark":U(r,dt([-1.54,-1.25,1.63][o],[-.91,-1.24,-1.19][o])+" scale("+ut(.88+.36*K(l))+")");break;case"sleep":U(r,dt(0,-.11*K(n*1.85)));break;case"love":U(r,dt(-1.13-o*.4+.044*K(l),-1.43+o*.42-.084*K(l))+` rotate(-16) scale(${ut((1-.32*o)*(.89+.16*K(l)))})`);break;default:{let h=-1.15+o*.59,d=i==="wave"?1.46:i==="alert"?1.07:1.08,p=i==="wave"?-.8:i==="alert"?-1.05:-.91;U(r,dt(d+.27*Nt(h),p+.27*K(h))+` rotate(${h*180/Ye+25}) scale(${ut(a)})`)}}}}}}function We(e,t,s){let i=document.createElement("template");i.innerHTML=Ze(t,s);let n=$t(i.content,"svg");n.setAttribute("part","art");let a=document.createElementNS("http://www.w3.org/2000/svg","g");a.setAttribute("data-body",""),a.append(...n.childNodes),n.append(a);let o=$t(a,"[data-tail]"),r=o.cloneNode(!1);r.removeAttribute("data-tail"),r.setAttribute("data-handle",""),r.setAttribute("stroke","transparent"),r.setAttribute("stroke-width",".37"),o.after(r);let l=[fe(-1),fe(1)],h=$t(a,"[data-eyes]");h.insertAdjacentHTML("afterbegin",'<g data-blush="" display="none" style="fill:var(--monkee-blush,#ff9697)"><ellipse transform="translate(-.573 0)"/><ellipse transform="translate(.573 0)"/></g>');let d=$t(h,"[data-blush]"),p=0,g=[...h.querySelectorAll("[data-eye-side]")].map(c=>(c.innerHTML="<path/>",$t(c,"path"))),f=a.querySelector("[data-hat]"),b=f?.getAttribute("transform"),w=[...a.querySelectorAll("[data-ear]")];w.forEach((c,I)=>{c.setAttribute("data-ear",I?"right":"left"),c.insertAdjacentHTML("beforeend",'<circle r=".427" fill="transparent"/>')});let y=document.createElementNS("http://www.w3.org/2000/svg","g");y.setAttribute("class","fx"),y.setAttribute("fill","currentColor"),y.setAttribute("stroke-linecap","round"),n.append(y);let C=us(y),R=De(a),x=Ne(),q=$t(e,".hand");e.querySelector("svg")?.remove(),e.append(n);let S=f?-.155:.065,A=3.64,H=1,Q=(c,I=c)=>{H=I>0&&c>0?I/c:1,A=c<=86?f?3.16:3.02:3.64,n.setAttribute("viewBox",[-A/2,S-A/2,A,A].join(" "))},V=c=>{let I=n.getBoundingClientRect(),pt=A/(Math.min(I.width,I.height)||1);return{x:(c.x-I.left-I.width/2)*pt,y:S+(c.y-I.top-I.height/2)*pt}};function O(c,I,pt,Jt){let Ht=1+c.squash+.005*c.breath,tt=1-c.squash+.014*c.breath,P=c.dx-c.carry*(.09+.14*c.raise);if(U(a,dt(P,c.dy)+` rotate(${yt(c.angle)}) scale(${yt(Ht)} ${yt(tt)})`),U(h,dt(c.gx,c.gy)),p!==c.blush){if(d.setAttribute("display",c.blush?"inline":"none"),c.blush){U(d,dt(0,.092-.04*c.blush));for(let v of d.children)v.setAttribute("rx",ut(.098*c.blush)),v.setAttribute("ry",ut(.047*c.blush))}p=c.blush}for(let v=0;v<2;v++){let Z=v?1:-1;U(w[v],dt(Z*(1.01-.064*Math.abs(v?c.earR:c.earL)),-.27+(v?c.earR:c.earL)));let $=g[v],rt=l[v](c.face,I,v?c.blinkR:c.blinkL,c.flip,Jt);$.getAttribute("d")!==rt&&$.setAttribute("d",rt),U($,dt(Z*.29,-.16)+" scale(1 "+ut(v?c.r:c.l)+")")}f&&U(f,dt(0,c.hat)+" rotate("+ut(c.hatAngle)+" 0 -.78) "+b);let it=c.carry?_e(c):void 0,M=(v,Z)=>v+(Z-v)*c.carry,z=Yt({side:1,reach:M(c.reach,1),lift:M(c.lift,.34),curl:M(c.curl,.61),target:it?{x:M(c.tx,it.target.x),y:M(c.ty,it.target.y)}:{x:c.tx,y:c.ty}}),j=c.angle*Ye/180,T=(pt?.x??0)-P,Qt=(pt?.y??0)-c.dy,Mt=pt?{x:(T*Nt(j)+Qt*K(j))/Ht,y:(Qt*Nt(j)-T*K(j))/tt}:void 0,B=x.step(I,z,Mt);if(o.setAttribute("d",B.d),r.setAttribute("d",B.d),R(c,it,B),!q.hidden){let v=B.tip.x*Ht,Z=B.tip.y*tt,$=P+v*Nt(j)-Z*K(j),rt=c.dy+v*K(j)+Z*Nt(j),_=100*$/A*Math.min(1,H),E=100*(rt-S)/A*Math.min(1,1/H);q.style.left=yt(50+_)+"%",q.style.top=yt(50+E)+"%"}C(c)}return{svg:n,paint:O,local:V,fit:Q,reset:x.reset}}var Et=Number.isFinite,Ft=(e,t,s)=>e!==null&&t.includes(e)?e:s,ds=`
+  :host{display:inline-block;vertical-align:middle;width:var(--monkee-size,180px);aspect-ratio:1;line-height:0;outline-offset:5px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  :host([hidden]){display:none}
+  .wrap{display:block;position:relative;width:100%;height:100%}
+  .hand{position:absolute;width:max-content;display:grid;place-items:center;transform:translate(-50%,-50%);pointer-events:none;z-index:1;line-height:normal}
+  .hand[hidden]{display:none}
+  .hand slot{display:contents}
+  svg{display:block;width:100%;height:100%;overflow:visible;touch-action:manipulation}
+  [data-head],[data-hat],[data-ear]{cursor:pointer;touch-action:manipulation}
+  [data-handle],[data-tail]{cursor:grab;touch-action:none}
+  [data-eyes],.fx{pointer-events:none}
+  [data-mustache],[data-rays],[data-grip]{pointer-events:none}
+  [data-megaphone]{cursor:pointer;touch-action:manipulation}
+  .fx{color:var(--monkee-accent,#ffcc42)}
+  :host([static]) svg,:host([passive]) svg{pointer-events:none}
+  :host([data-pulling]) svg,:host([data-pulling]) svg *{cursor:grabbing}
+`,Ct=new Set,xt=0;function Je(e){xt=0;for(let t of Ct)t(e);Ct.size&&!xt&&(xt=requestAnimationFrame(Je))}function ps(e,t){t?Ct.add(e):Ct.delete(e),!Ct.size&&xt&&(cancelAnimationFrame(xt),xt=0),Ct.size&&!xt&&(xt=requestAnimationFrame(Je))}var fs=0,xe=class extends HTMLElement{static observedAttributes=["state","expression","size","color","hat","mustache","megaphone","follow","temperament","seed","paused","static","passive","speed"];static states=Object.freeze(oe);static expressions=Object.freeze(pe);static actions=Object.freeze(ce);#A=this.attachShadow({mode:"open"});#h=document.createElement("span");#P=++fs;#y=0;#S=-1/0;#s=le("curious",this.#P);#n;#i;#M;#v;#k=matchMedia("(prefers-reduced-motion: reduce)");#u=0;#T;#E;#x;#a;#L=0;#d=!0;#t;#o;#p=180;#f=!1;#z=!1;#$=!1;get state(){return Ft(this.getAttribute("state"),oe,"idle")}set state(t){this.setAttribute("state",t)}get expression(){return Ft(this.getAttribute("expression"),pe,"auto")}set expression(t){this.setAttribute("expression",t)}get hat(){return Ft(this.getAttribute("hat"),be,"cap")}set hat(t){this.setAttribute("hat",t)}get mustache(){return this.hasAttribute("mustache")}set mustache(t){this.toggleAttribute("mustache",t)}get megaphone(){return this.hasAttribute("megaphone")}set megaphone(t){this.toggleAttribute("megaphone",t)}get color(){let t=this.getAttribute("color")||"";return/^#[0-9a-f]{6}$/i.test(t)?t:"#42d9bc"}set color(t){this.setAttribute("color",t)}get size(){let t=Number(this.getAttribute("size"));return t>0&&Et(t)?F(t,12,2048):180}set size(t){this.setAttribute("size",String(t))}get paused(){return this.hasAttribute("paused")}get follow(){return Ft(this.getAttribute("follow"),["local","page","none"],"local")}set follow(t){this.setAttribute("follow",t)}get temperament(){return Ft(this.getAttribute("temperament"),["careful","curious","playful"],"curious")}set temperament(t){this.setAttribute("temperament",t)}get#w(){return this.hasAttribute("static")}get#c(){return this.hasAttribute("passive")||this.#w}get#e(){return this.#w||this.#k.matches}#m(t,s){this.dispatchEvent(new CustomEvent("monkee-react",{detail:{type:t,side:s,state:this.state},bubbles:!0,composed:!0}))}play(t,s=1){return!ce.includes(t)||this.paused||this.#e?!1:(this.#s.play(t,s===-1?-1:1),this.#m(t,s),!0)}lookAt(t,s){this.#x=t!==null&&Et(t)&&Et(s)?{x:t,y:s}:void 0,this.#x||(this.#a=void 0)}setLevel(t){this.#T=t!==null&&Et(t)?F(t):void 0,this.#i&&this.#e&&this.#r(0,!0)}setPitch(t){this.#E=t!==null&&Et(t)?F(t,-1,1):void 0,this.#i&&this.#e&&this.#r(0,!0)}stopAction(){this.#s.stopAction()}pause(){this.toggleAttribute("paused",!0)}resume(){this.toggleAttribute("paused",!1)}#C(){let t=this.getAttribute("seed");this.#s=le(this.temperament,t!==null&&Et(+t)?+t:this.#P)}#H(){this.#n=We(this.#h,this.color,this.hat),this.#p=this.getBoundingClientRect().width||this.size,this.#n.fit(this.#p,this.getBoundingClientRect().height)}#Q(){this.hasAttribute("size")?this.style.setProperty("--monkee-size",this.size+"px"):this.style.removeProperty("--monkee-size"),this.hasAttribute("aria-label")||this.setAttribute("aria-label","Monkee"),(!this.hasAttribute("role")||this.#$)&&(this.setAttribute("role",this.#c?"img":"button"),this.#$=!0),(this.#z||!this.hasAttribute("tabindex"))&&(this.#c?this.removeAttribute("tabindex"):this.tabIndex=0,this.#z=!0);let t=this.follow==="page"&&!this.#c;t&&!this.#f&&window.addEventListener("pointermove",this.#g,{passive:!0}),!t&&this.#f&&window.removeEventListener("pointermove",this.#g),this.#f=t}#l=()=>{let t=this.isConnected&&this.#d&&!document.hidden&&!this.paused&&!this.#e;ps(this.#q,t),t||(this.#u=0,this.#b())};#I=()=>{this.#l(),this.#r(0,!0)};#q=t=>{let s=this.#u?t-this.#u:16.67;if(this.#u&&s<(this.#p<100?32:13))return;this.#u=t;let i=Number(this.getAttribute("speed")??1);this.#r(Math.min(s,58)*.001*(Et(i)?F(i,.2,2):1))};#r(t,s=!1){let i=this.#n;if(!i)return;let n=performance.now();this.#t?.part==="face"&&n-this.#t.start>195&&!this.#t.pet&&(this.#t.pet=!0,this.#m("pet",this.#t.side));let a=this.#x??(n<this.#L?this.#a:void 0),o=a?i.local(a):void 0,r=this.#o?i.local(this.#o):void 0,l=this.#s.step(t,{state:this.state,expression:this.expression,pointer:o,drag:r,pressing:!!this.#t?.pet,level:this.#T,pitch:this.#E,mustache:this.mustache,megaphone:this.megaphone,occupied:!!this.querySelector('[slot="tail"]:not([hidden])'),reduced:this.#k.matches,preview:this.#w},s);i.paint(l,t,r,s||this.#e)}#b=()=>{let t=this.#t?.id;this.#t=void 0,this.#o=void 0,this.#a=void 0,t!==void 0&&this.hasPointerCapture(t)&&this.releasePointerCapture(t),this.removeAttribute("data-pulling"),this.#n?.reset()};#g=t=>{if(this.#c||this.paused||this.#e||!this.#d||document.hidden)return;let s={x:t.clientX,y:t.clientY};this.#t?.id===t.pointerId&&(this.#t.point=s,this.#t.part==="tail"&&(this.#o=s)),!(this.follow==="none"||t.pointerType==="touch"&&!this.#t)&&(this.#a=s,this.#L=performance.now()+1650)};#Z=t=>{this.follow!=="page"&&this.#g(t)};#R=t=>{if(this.#t||this.#c||this.paused||t.button!==0||!t.isPrimary||!this.#n)return;let s=t.composedPath()[0];if(!s.closest)return;if(s.closest("[data-megaphone]")){this.play("emphasize");return}let i=s.closest("[data-ear]"),n=s.closest("[data-handle],[data-tail]")?"tail":i?"ear":s.closest("[data-hat]")?"hat":s.closest("[data-head]")?"face":"";if(!n)return;let a={x:t.clientX,y:t.clientY},o=this.#n.local(a).x<0?-1:1;if(this.state==="sleeping"){this.state="idle",this.play("wake");return}if(this.#e){this.#m(n==="face"?"tap":n,o);return}this.#t={part:n,id:t.pointerId,start:performance.now(),point:a,side:o,pet:!1},this.setPointerCapture(t.pointerId),n==="tail"?(this.#o=a,this.setAttribute("data-pulling",""),this.#m("tailstart",o)):(n==="ear"||n==="hat")&&this.play(n,o),this.#g(t)};#j=t=>{let s=this.#t;if(!(!s||t.pointerId!==s.id)){if(this.#t=void 0,this.hasPointerCapture(t.pointerId)&&this.releasePointerCapture(t.pointerId),s.part==="tail"){this.removeAttribute("data-pulling");let i=this.#n.local(s.point).x<0?-1:1;this.#o=void 0,this.#m("tailend",i),this.#s.play("tug",i,!0)}else if(s.part==="face"&&t.type==="pointerup")if(s.pet)this.#s.play("pet",s.side);else{let i=performance.now();this.#y=i-this.#S<410?this.#y+1:1,this.#S=i,this.#y>=3?(this.#y=0,this.play("dizzy",s.side)):this.play("tap",s.side)}t.pointerType==="touch"&&(this.#a=void 0)}};connectedCallback(){if(this.#i)return;this.#i=new AbortController;let{signal:t}=this.#i;if(!this.#A.querySelector("style")){let s=document.createElement("style");s.textContent=ds,this.#h.className="wrap",this.#h.innerHTML='<span class="hand"><slot name="tail"></slot></span>';let i=this.#h.querySelector("slot"),n=()=>{i.parentElement.hidden=!i.assignedElements().length};i.addEventListener("slotchange",()=>{n(),this.#e&&this.#r(0,!0)}),this.#A.append(s,this.#h),n()}this.#Q(),this.#C(),this.#H(),this.#r(0,!0),this.addEventListener("pointerdown",this.#R,{signal:t}),this.addEventListener("pointermove",this.#Z,{signal:t,passive:!0}),this.addEventListener("pointerleave",()=>{this.follow==="local"&&!this.#t&&(this.#a=void 0)},{signal:t});for(let s of["pointerup","pointercancel","lostpointercapture"])this.addEventListener(s,this.#j,{signal:t});this.addEventListener("keydown",s=>{this.#c||s.repeat||(s.key===" "||s.key==="Enter")&&(s.preventDefault(),this.state==="sleeping"?(this.state="idle",this.play("wake")):this.play(s.key===" "?"jump":"wave"))},{signal:t}),window.addEventListener("blur",this.#b,{signal:t}),document.addEventListener("visibilitychange",this.#l,{signal:t}),this.#k.addEventListener("change",this.#I,{signal:t}),this.#v=new ResizeObserver(([s])=>{this.#p=s.contentRect.width||this.size,this.#n?.fit(this.#p,s.contentRect.height),this.#e&&this.#r(0,!0)}),this.#v.observe(this),this.#d=!0,this.#M=new IntersectionObserver(([s])=>{this.#d=s.isIntersecting,this.#l()}),this.#M.observe(this),this.#l()}disconnectedCallback(){this.#i?.abort(),this.#i=void 0,this.#v?.disconnect(),this.#M?.disconnect(),this.#d=!1,this.#f&&window.removeEventListener("pointermove",this.#g),this.#f=!1,this.#x=void 0,this.#l(),this.#s.resetInput()}attributeChangedCallback(t,s,i){s===i||!this.#i||((t==="seed"||t==="temperament")&&this.#C(),(t==="color"||t==="hat")&&(this.#b(),this.#H()),(t==="follow"||t==="passive"||t==="static")&&this.#b(),["follow","passive","static","size"].includes(t)&&this.#Q(),["static","paused"].includes(t)&&this.#l(),t==="state"&&(this.state==="sleeping"&&(this.#b(),this.#s.resetInput()),this.dispatchEvent(new CustomEvent("monkee-change",{detail:{state:this.state},bubbles:!0,composed:!0}))),(this.#e||this.paused||t==="color"||t==="hat")&&this.#r(0,!0))}};customElements.get("monkee-character")||customElements.define("monkee-character",xe);})();
+</script>
+</head>
+<body>
+<div class="studio">
+<header>
+  <h1><monkee-character id="logo" aria-hidden="true" size="45" static hat="none"></monkee-character><a href="https://github.com/zxzin/monkee-core" title="Monkee Core on GitHub" target="_blank" rel="noreferrer">Monkee</a></h1>
+  <nav class="seg" aria-label="预览模式" data-label-en="Preview mode">
+    <button data-mode="stage" aria-pressed="true" data-en="Play">互动</button>
+    <button data-mode="eyes" aria-pressed="false" data-en="Eyes">表情</button>
+    <button data-mode="uses" aria-pressed="false" data-en="Demos">应用</button>
+  </nav>
+  <div class="tools">
+    <button class="round" id="theme" title="切换背景" aria-label="切换背景" data-label-en="Toggle background">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path fill="currentColor" stroke="none" d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z"/></svg>
+    </button>
+    <button id="embed"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></svg><span data-en="Embed">嵌入代码</span></button>
+  </div>
+</header>
+<main id="area">
+  <div id="stage">
+    <div id="figure">
+      <monkee-character id="star" aria-label="Monkee。按回车挥手，空格跳跃" data-label-en="Monkee. Press Enter to wave or Space to jump." seed="7" follow="page"></monkee-character>
+    </div>
+    <div class="side colors" role="group" aria-label="选择毛色" data-label-en="Fur color"></div>
+    <div class="side hats" role="group" aria-label="选择帽子" data-label-en="Hat"></div>
+  </div>
+  <div id="uses" hidden>
+    <section class="try">
+      <div class="label">32 px<span data-en="Chat">消息头像</span></div>
+      <div class="example chat"><monkee-character size="32" passive></monkee-character><div class="message" id="line">我在呢。</div></div>
+    </section>
+    <section class="try">
+      <div class="label">64 px<span data-en="Voice">语音助手</span></div>
+      <div class="example assistant">
+        <monkee-character size="64" passive></monkee-character>
+        <div id="bars" aria-hidden="true"></div>
+        <button id="say" aria-label="模拟说话音量">试试语音动效</button>
+      </div>
+    </section>
+    <section class="try">
+      <div class="label">160 px<span data-en="Task">任务反馈</span></div>
+      <div class="example task">
+        <monkee-character id="taskActor" size="160" passive><span slot="tail" id="token" hidden></span></monkee-character>
+        <button id="run">模拟一个任务</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div id="actions">
+    <div id="gear" role="group" aria-label="导演道具" data-label-en="Director controls">
+      <button id="mustache" aria-pressed="false"><svg viewBox="-63 -27 126 56" aria-hidden="true"></svg><span data-en="Mustache">香蕉胡子</span></button>
+      <button id="megaphone" aria-pressed="false"><svg viewBox="-4 -58 160 123" aria-hidden="true"></svg><span data-en="Megaphone">香蕉喇叭</span></button>
+      <button id="direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10H21V19Q21 21 19 21H5Q3 21 3 19ZM3 10 2 6 19.5 2 20.5 6ZM6 5 9 8M12 4 15 7M7 10 4 14M13 10 10 14M19 10 16 14M3 14H21"/></svg><span>导演喊话</span></button>
+      <button id="emphasize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V17M11 5 15 2M13 12H21M11 19 15 22"/></svg><span data-en="Louder!">强调一下</span></button>
+    </div>
+  <div id="hints">
+    <div id="tips">
+      <button data-act="pet"><svg viewBox="0 0 24 24"><path d="M20 5.8c-2.4-2.5-6.3-1.8-8 1-1.8-2.8-5.6-3.5-8-1C1.1 9 3 14 12 20 21 14 23 9 20 5.8Z"/></svg><span data-en="Pat head">摸摸头</span></button>
+      <button data-act="ear"><svg viewBox="0 0 24 24"><path d="M16 21a6 6 0 0 1-6-6V5a1.95 1.95 0 0 1 3.9 0v6l2.4 1 3.1 1c1.9.7 1.9 1.5 1.4 3.8L20 21M10 14 7 11c-1.8-1.5-3.8.6-2.3 2.4L10 20M4 6h1.8M6 1.5 7.2 3M4.6 9l1.1-.4"/></svg><span data-en="Tap ear">戳耳朵</span></button>
+      <button data-act="tug"><svg viewBox="0 0 24 24"><path d="M4 4c-4 13 12 23 17 12 3.1-7.5-8-9.1-8.7-3.8-.4 3.7 4.1 3.9 4.5 1M17 4.5l.5-2M20.5 6l1.4-1.6"/></svg><span data-en="Tug tail">拉尾巴</span></button>
+    </div>
+    <p id="tip" hidden></p>
+  </div>
+  </div>
+  <div class="rack">
+    <div class="strip" id="dock" role="group" aria-label="选择动作"></div>
+    <div class="playback">
+      <button id="auto" class="round" title="自动轮播" aria-label="自动轮播" aria-pressed="false"><svg class="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M8.5 6v12m7-12v12" stroke-width="3.5"/></svg></button>
+      <button id="speed" title="播放速度" aria-label="切换播放速度" data-label-en="Change playback speed">1×</button>
+    </div>
+  </div>
+</footer>
+</div>
+<dialog id="code" aria-labelledby="code-heading">
+  <div class="heading"><h2 id="code-heading" data-en="Embed Monkee">把 Monkee 带走</h2><button class="round" id="close" aria-label="关闭" data-label-en="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <div id="sample"><monkee-character size="132" passive></monkee-character></div>
+  <p><span data-en="Save ">下载组件，把 </span><b>monkee.js</b><span data-en=" next to your HTML file. Paste this code where you want Monkee to appear."> 放在网页同一目录。将下面两行粘贴到角色出现的位置。</span></p>
+  <pre><code id="snippet"></code></pre>
+  <div class="buttons"><button id="copy" data-en="Copy code">复制代码</button><button id="download" data-en="Download JS">下载组件</button></div>
+</dialog>
+<script>(() => {
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const english = new URLSearchParams(location.search).get('lang') === 'en';
+  const t = (zh, en) => (english ? en : zh);
+  if (english) {
+    root.lang = 'en';
+    $('mustache').title = 'Banana mustache';
+    $('megaphone').title = 'Banana megaphone';
+    for (const el of document.querySelectorAll('[data-en]')) el.textContent = el.dataset.en;
+    for (const el of document.querySelectorAll('[data-label-en]')) {
+      el.setAttribute('aria-label', el.dataset.labelEn);
+      if (el.title) el.title = el.dataset.labelEn;
+    }
+  }
+  const copyLabel = $('copy').textContent;
+  const hero = $('star'),
+    reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const gallery = [...$('uses').querySelectorAll('monkee-character')];
+  const actors = [hero, ...gallery, $('sample').firstElementChild];
+  const themes = [
+    ['#42d9bc', t('薄荷绿', 'Mint green')],
+    ['#ffd358', t('香蕉黄', 'Banana yellow')],
+    ['#af83ff', t('葡萄紫', 'Grape purple')],
+    ['#ff7295', t('桃子粉', 'Peach pink')],
+    ['#6ba7ff', t('晴空蓝', 'Sky blue')],
+  ];
+  const hats = [
+    ['none', t('不戴帽子', 'No hat')],
+    ['cap', t('鸭舌帽', 'Cap')],
+    ['beret', t('贝雷帽', 'Beret')],
+    ['beanie', t('针织帽', 'Beanie')],
+    ['bucket', t('渔夫帽', 'Bucket hat')],
+  ];
+  const modes = {
+    stage: {
+      idle: t('自在', 'Idle'),
+      listening: t('倾听', 'Listen'),
+      thinking: t('思考', 'Think'),
+      speaking: t('说话', 'Talk'),
+      working: t('忙碌', 'Work'),
+      success: t('开心', 'Happy'),
+      error: t('沮丧', 'Upset'),
+      sleeping: t('睡觉', 'Sleep'),
+    },
+    eyes: {
+      neutral: t('平静', 'Calm'),
+      smile: t('笑眼', 'Smile'),
+      wink: t('眨眼', 'Wink'),
+      suspect: t('怀疑', 'Doubt'),
+      focus: t('专注', 'Focus'),
+      surprise: t('吃惊', 'Wow'),
+      squeeze: t('使劲', 'Squint'),
+      love: t('心动', 'Love'),
+      star: t('惊喜', 'Stars'),
+      sad: t('委屈', 'Sad'),
+      sleep: t('闭眼', 'Closed'),
+      dizzy: t('晕乎', 'Dizzy'),
+    },
+  };
+  const eyePaths = {"neutral":["M-0.0082 -0.2995Q0 -0.3 0.0082 -0.2995 0.0163 -0.2989 0.0243 -0.2973 0.0324 -0.2957 0.0401 -0.2931 0.0478 -0.2905 0.0552 -0.2869 0.0625 -0.2833 0.0693 -0.2787 0.0761 -0.2742 0.0822 -0.2688 0.0884 -0.2634 0.0938 -0.2572 0.0992 -0.2511 0.1037 -0.2443 0.1083 -0.2375 0.1119 -0.2302 0.1155 -0.2228 0.1181 -0.2151 0.1207 -0.2074 0.1223 -0.1993 0.1239 -0.1913 0.1245 -0.0957 0.125 0 0.1245 0.0957 0.1239 0.1913 0.1223 0.1993 0.1207 0.2074 0.1181 0.2151 0.1155 0.2228 0.1119 0.2302 0.1083 0.2375 0.1037 0.2443 0.0992 0.2511 0.0938 0.2572 0.0884 0.2634 0.0822 0.2688 0.0761 0.2742 0.0693 0.2787 0.0625 0.2833 0.0552 0.2869 0.0478 0.2905 0.0401 0.2931 0.0324 0.2957 0.0243 0.2973 0.0163 0.2989 0.0082 0.2995 0 0.3 -0.0082 0.2995 -0.0163 0.2989 -0.0243 0.2973 -0.0324 0.2957 -0.0401 0.2931 -0.0478 0.2905 -0.0552 0.2869 -0.0625 0.2833 -0.0693 0.2787 -0.0761 0.2742 -0.0822 0.2688 -0.0884 0.2634 -0.0938 0.2572 -0.0992 0.2511 -0.1037 0.2443 -0.1083 0.2375 -0.1119 0.2302 -0.1155 0.2228 -0.1181 0.2151 -0.1207 0.2074 -0.1223 0.1993 -0.1239 0.1913 -0.1245 0.0957 -0.125 0 -0.1245 -0.0957 -0.1239 -0.1913 -0.1223 -0.1993 -0.1207 -0.2074 -0.1181 -0.2151 -0.1155 -0.2228 -0.1119 -0.2302 -0.1083 -0.2375 -0.1037 -0.2443 -0.0992 -0.2511 -0.0938 -0.2572 -0.0884 -0.2634 -0.0822 -0.2688 -0.0761 -0.2742 -0.0693 -0.2787 -0.0625 -0.2833 -0.0552 -0.2869 -0.0478 -0.2905 -0.0401 -0.2931 -0.0324 -0.2957 -0.0243 -0.2973 -0.0163 -0.2989 -0.0082 -0.2995 Z","M-0.0082 -0.2995Q0 -0.3 0.0082 -0.2995 0.0163 -0.2989 0.0243 -0.2973 0.0324 -0.2957 0.0401 -0.2931 0.0478 -0.2905 0.0552 -0.2869 0.0625 -0.2833 0.0693 -0.2787 0.0761 -0.2742 0.0822 -0.2688 0.0884 -0.2634 0.0938 -0.2572 0.0992 -0.2511 0.1037 -0.2443 0.1083 -0.2375 0.1119 -0.2302 0.1155 -0.2228 0.1181 -0.2151 0.1207 -0.2074 0.1223 -0.1993 0.1239 -0.1913 0.1245 -0.0957 0.125 0 0.1245 0.0957 0.1239 0.1913 0.1223 0.1993 0.1207 0.2074 0.1181 0.2151 0.1155 0.2228 0.1119 0.2302 0.1083 0.2375 0.1037 0.2443 0.0992 0.2511 0.0938 0.2572 0.0884 0.2634 0.0822 0.2688 0.0761 0.2742 0.0693 0.2787 0.0625 0.2833 0.0552 0.2869 0.0478 0.2905 0.0401 0.2931 0.0324 0.2957 0.0243 0.2973 0.0163 0.2989 0.0082 0.2995 0 0.3 -0.0082 0.2995 -0.0163 0.2989 -0.0243 0.2973 -0.0324 0.2957 -0.0401 0.2931 -0.0478 0.2905 -0.0552 0.2869 -0.0625 0.2833 -0.0693 0.2787 -0.0761 0.2742 -0.0822 0.2688 -0.0884 0.2634 -0.0938 0.2572 -0.0992 0.2511 -0.1037 0.2443 -0.1083 0.2375 -0.1119 0.2302 -0.1155 0.2228 -0.1181 0.2151 -0.1207 0.2074 -0.1223 0.1993 -0.1239 0.1913 -0.1245 0.0957 -0.125 0 -0.1245 -0.0957 -0.1239 -0.1913 -0.1223 -0.1993 -0.1207 -0.2074 -0.1181 -0.2151 -0.1155 -0.2228 -0.1119 -0.2302 -0.1083 -0.2375 -0.1037 -0.2443 -0.0992 -0.2511 -0.0938 -0.2572 -0.0884 -0.2634 -0.0822 -0.2688 -0.0761 -0.2742 -0.0693 -0.2787 -0.0625 -0.2833 -0.0552 -0.2869 -0.0478 -0.2905 -0.0401 -0.2931 -0.0324 -0.2957 -0.0243 -0.2973 -0.0163 -0.2989 -0.0082 -0.2995 Z"],"smile":["M-0.0975 -0.0845Q-0.0808 -0.0845 -0.0642 -0.0819 -0.0477 -0.0794 -0.0318 -0.0743 -0.0159 -0.0692 -0.001 -0.0619 0.0139 -0.0546 0.0276 -0.0452 0.0412 -0.0359 0.0534 -0.0249 0.0655 -0.0139 0.0761 -0.0015 0.0867 0.0108 0.0957 0.0243 0.1047 0.0378 0.1121 0.0522 0.1194 0.0665 0.1222 0.0789 0.125 0.0913 0.1228 0.1038 0.1206 0.1163 0.1138 0.127 0.1071 0.1377 0.0967 0.145 0.0863 0.1523 0.0739 0.1551 0.0616 0.1578 0.0491 0.1557 0.0366 0.1535 0.0259 0.1467 0.0152 0.1399 0.0079 0.1295 0.0006 0.1192 -0.003 0.1127 -0.0066 0.1063 -0.0113 0.1006 -0.0159 0.0949 -0.0214 0.0901 -0.0269 0.0853 -0.033 0.0814 -0.0391 0.0776 -0.0455 0.0747 -0.052 0.0717 -0.0586 0.0696 -0.0652 0.0675 -0.0719 0.0661 -0.0787 0.0647 -0.0854 0.0639 -0.0922 0.0631 -0.099 0.0628 -0.1058 0.0626 -0.1126 0.0629 -0.1194 0.0633 -0.1263 0.0644 -0.1332 0.0655 -0.14 0.0674 -0.1469 0.0693 -0.1535 0.0721 -0.1601 0.075 -0.1662 0.0789 -0.1724 0.0828 -0.1779 0.0877 -0.1833 0.0926 -0.1879 0.0984 -0.1924 0.1043 -0.2012 0.1134 -0.21 0.1225 -0.2216 0.1276 -0.2332 0.1327 -0.2459 0.1329 -0.2586 0.1331 -0.2704 0.1285 -0.2822 0.1238 -0.2913 0.115 -0.3005 0.1062 -0.3055 0.0946 -0.3106 0.083 -0.3108 0.0703 -0.3111 0.0576 -0.3064 0.0458 -0.3018 0.034 -0.2923 0.021 -0.2828 0.0079 -0.2719 -0.004 -0.2609 -0.016 -0.2485 -0.0266 -0.2362 -0.0372 -0.2225 -0.0462 -0.2087 -0.0552 -0.1938 -0.0623 -0.1789 -0.0694 -0.1631 -0.0744 -0.1472 -0.0794 -0.1307 -0.0819 -0.1142 -0.0845 -0.0975 -0.0845 Z","M0.0642 -0.0819Q0.0808 -0.0845 0.0975 -0.0845 0.1142 -0.0845 0.1307 -0.0819 0.1472 -0.0794 0.1631 -0.0744 0.1789 -0.0694 0.1938 -0.0623 0.2087 -0.0552 0.2225 -0.0462 0.2362 -0.0372 0.2485 -0.0266 0.2609 -0.016 0.2719 -0.004 0.2828 0.0079 0.2923 0.021 0.3018 0.034 0.3064 0.0458 0.3111 0.0576 0.3108 0.0703 0.3106 0.083 0.3055 0.0946 0.3005 0.1062 0.2913 0.115 0.2822 0.1238 0.2704 0.1285 0.2586 0.1331 0.2459 0.1329 0.2332 0.1327 0.2216 0.1276 0.21 0.1225 0.2012 0.1134 0.1924 0.1043 0.1879 0.0984 0.1833 0.0926 0.1779 0.0877 0.1724 0.0828 0.1662 0.0789 0.1601 0.075 0.1535 0.0721 0.1469 0.0693 0.14 0.0674 0.1332 0.0655 0.1263 0.0644 0.1194 0.0633 0.1126 0.0629 0.1058 0.0626 0.099 0.0628 0.0922 0.0631 0.0854 0.0639 0.0787 0.0647 0.0719 0.0661 0.0652 0.0675 0.0586 0.0696 0.052 0.0717 0.0455 0.0747 0.0391 0.0776 0.033 0.0814 0.0269 0.0853 0.0214 0.0901 0.0159 0.0949 0.0113 0.1006 0.0066 0.1063 0.003 0.1127 -0.0006 0.1192 -0.0079 0.1295 -0.0152 0.1399 -0.0259 0.1467 -0.0366 0.1535 -0.0491 0.1557 -0.0616 0.1578 -0.0739 0.1551 -0.0863 0.1523 -0.0967 0.145 -0.1071 0.1377 -0.1138 0.127 -0.1206 0.1163 -0.1228 0.1038 -0.125 0.0913 -0.1222 0.0789 -0.1194 0.0665 -0.1121 0.0522 -0.1047 0.0378 -0.0957 0.0243 -0.0867 0.0108 -0.0761 -0.0015 -0.0655 -0.0139 -0.0534 -0.0249 -0.0412 -0.0359 -0.0276 -0.0452 -0.0139 -0.0546 0.001 -0.0619 0.0159 -0.0692 0.0318 -0.0743 0.0477 -0.0794 0.0642 -0.0819 Z"],"wink":["M-0.0263 -0.3254Q-0.0181 -0.3265 -0.0099 -0.3264 -0.0016 -0.3264 0.0065 -0.3252 0.0147 -0.3241 0.0226 -0.322 0.0306 -0.3198 0.0382 -0.3166 0.0458 -0.3134 0.0529 -0.3092 0.06 -0.3051 0.0665 -0.3 0.073 -0.295 0.0788 -0.2891 0.0846 -0.2832 0.0896 -0.2767 0.0946 -0.2701 0.0987 -0.263 0.1028 -0.2558 0.1059 -0.2482 0.109 -0.2405 0.1111 -0.2326 0.1132 -0.2246 0.1195 -0.1286 0.1258 -0.0326 0.131 0.0635 0.1362 0.1596 0.1351 0.1678 0.134 0.1759 0.1318 0.1839 0.1296 0.1918 0.1264 0.1994 0.1233 0.207 0.1191 0.2141 0.1149 0.2213 0.1099 0.2278 0.1048 0.2343 0.099 0.2401 0.0931 0.2459 0.0865 0.2508 0.08 0.2558 0.0728 0.2599 0.0657 0.264 0.058 0.2671 0.0504 0.2702 0.0424 0.2723 0.0345 0.2744 0.0263 0.2754 0.0181 0.2765 0.0099 0.2764 0.0016 0.2764 -0.0065 0.2752 -0.0147 0.2741 -0.0226 0.272 -0.0306 0.2698 -0.0382 0.2666 -0.0458 0.2634 -0.0529 0.2592 -0.06 0.2551 -0.0665 0.25 -0.073 0.245 -0.0788 0.2391 -0.0846 0.2332 -0.0896 0.2267 -0.0946 0.2201 -0.0987 0.213 -0.1028 0.2058 -0.1059 0.1982 -0.109 0.1905 -0.1111 0.1826 -0.1132 0.1746 -0.1195 0.0786 -0.1258 -0.0174 -0.131 -0.1135 -0.1362 -0.2096 -0.1351 -0.2178 -0.134 -0.2259 -0.1318 -0.2339 -0.1296 -0.2418 -0.1264 -0.2494 -0.1233 -0.257 -0.1191 -0.2641 -0.1149 -0.2713 -0.1099 -0.2778 -0.1048 -0.2843 -0.099 -0.2901 -0.0931 -0.2959 -0.0865 -0.3008 -0.08 -0.3058 -0.0728 -0.3099 -0.0657 -0.314 -0.058 -0.3171 -0.0504 -0.3202 -0.0424 -0.3223 -0.0345 -0.3244 -0.0263 -0.3254 Z","M-0.0199 -0.074Q-0.0083 -0.0763 0.0034 -0.0778 0.015 -0.0792 0.0268 -0.0796 0.0385 -0.0801 0.0502 -0.0796 0.062 -0.0792 0.0736 -0.0778 0.0853 -0.0763 0.0969 -0.074 0.1086 -0.0716 0.1201 -0.0684 0.1316 -0.0651 0.1429 -0.0609 0.1543 -0.0568 0.1655 -0.0518 0.1768 -0.0468 0.1848 -0.0406 0.1929 -0.0345 0.198 -0.0257 0.2032 -0.017 0.2045 -0.0069 0.2059 0.0031 0.2033 0.013 0.2008 0.0228 0.1946 0.0308 0.1885 0.0389 0.1797 0.044 0.171 0.0492 0.1609 0.0505 0.1509 0.0519 0.141 0.0493 0.1312 0.0468 0.1232 0.0432 0.1152 0.0396 0.1073 0.0367 0.0994 0.0338 0.0917 0.0316 0.0839 0.0294 0.0763 0.0279 0.0687 0.0263 0.0611 0.0254 0.0535 0.0245 0.046 0.0242 0.0385 0.0239 0.031 0.0242 0.0235 0.0245 0.0159 0.0254 0.0083 0.0263 0.0007 0.0279 -0.0069 0.0294 -0.0147 0.0316 -0.0224 0.0338 -0.0303 0.0367 -0.0382 0.0396 -0.0462 0.0432 -0.0542 0.0468 -0.0624 0.0511 -0.0706 0.0554 -0.0789 0.0604 -0.0872 0.0655 -0.0956 0.0713 -0.1041 0.0771 -0.1127 0.0838 -0.1212 0.0904 -0.1302 0.0951 -0.1392 0.0998 -0.1493 0.1008 -0.1594 0.1017 -0.1691 0.0987 -0.1788 0.0957 -0.1866 0.0892 -0.1944 0.0828 -0.1991 0.0738 -0.2038 0.0648 -0.2048 0.0547 -0.2057 0.0446 -0.2027 0.0349 -0.1997 0.0252 -0.1932 0.0174 -0.1868 0.0096 -0.1761 0.0014 -0.1654 -0.0068 -0.1546 -0.0143 -0.1438 -0.0217 -0.1329 -0.0284 -0.1219 -0.0351 -0.1109 -0.0409 -0.0998 -0.0468 -0.0885 -0.0518 -0.0773 -0.0568 -0.0659 -0.0609 -0.0546 -0.0651 -0.0431 -0.0684 -0.0316 -0.0716 -0.0199 -0.074 Z"],"suspect":["M-0.0293 -0.3341Q-0.0206 -0.3353 -0.0119 -0.3353 -0.0032 -0.3354 0.0054 -0.3343 0.014 -0.3332 0.0224 -0.331 0.0308 -0.3287 0.0389 -0.3254 0.047 -0.3222 0.0545 -0.3178 0.0621 -0.3135 0.069 -0.3083 0.0759 -0.303 0.0821 -0.2969 0.0883 -0.2908 0.0936 -0.2839 0.0989 -0.277 0.1033 -0.2695 0.1077 -0.262 0.111 -0.2539 0.1144 -0.2459 0.1167 -0.2375 0.119 -0.2291 0.1258 -0.1397 0.1327 -0.0503 0.1384 0.0392 0.1441 0.1287 0.143 0.1373 0.1419 0.146 0.1397 0.1544 0.1375 0.1628 0.1342 0.1708 0.1309 0.1789 0.1266 0.1864 0.1223 0.194 0.117 0.2009 0.1117 0.2078 0.1056 0.214 0.0995 0.2202 0.0926 0.2255 0.0857 0.2309 0.0782 0.2352 0.0707 0.2396 0.0627 0.243 0.0547 0.2463 0.0463 0.2486 0.0379 0.2509 0.0293 0.2521 0.0206 0.2533 0.0119 0.2533 0.0032 0.2534 -0.0054 0.2523 -0.014 0.2512 -0.0224 0.249 -0.0308 0.2467 -0.0389 0.2434 -0.047 0.2402 -0.0545 0.2358 -0.0621 0.2315 -0.069 0.2263 -0.0759 0.221 -0.0821 0.2149 -0.0883 0.2088 -0.0936 0.2019 -0.0989 0.195 -0.1033 0.1875 -0.1077 0.18 -0.111 0.1719 -0.1144 0.1639 -0.1167 0.1555 -0.119 0.1471 -0.1258 0.0577 -0.1327 -0.0317 -0.1384 -0.1212 -0.1441 -0.2107 -0.143 -0.2193 -0.1419 -0.228 -0.1397 -0.2364 -0.1375 -0.2448 -0.1342 -0.2528 -0.1309 -0.2609 -0.1266 -0.2684 -0.1223 -0.276 -0.117 -0.2829 -0.1117 -0.2898 -0.1056 -0.296 -0.0995 -0.3022 -0.0926 -0.3075 -0.0857 -0.3129 -0.0782 -0.3172 -0.0707 -0.3216 -0.0627 -0.325 -0.0547 -0.3283 -0.0463 -0.3306 -0.0379 -0.3329 -0.0293 -0.3341 Z","M-0.0561 -0.0125Q-0.017 -0.0204 0.0222 -0.0275 0.0615 -0.0347 0.0673 -0.0346 0.0732 -0.0346 0.0791 -0.0338 0.0849 -0.033 0.0906 -0.0314 0.0962 -0.0299 0.1017 -0.0276 0.1071 -0.0253 0.1122 -0.0223 0.1173 -0.0194 0.1219 -0.0157 0.1265 -0.0121 0.1307 -0.0079 0.1348 -0.0038 0.1384 0.0009 0.1419 0.0056 0.1448 0.0107 0.1477 0.0159 0.15 0.0213 0.1522 0.0268 0.1537 0.0325 0.1552 0.0382 0.1559 0.044 0.1566 0.0498 0.1566 0.0557 0.1565 0.0616 0.1557 0.0674 0.1549 0.0733 0.1534 0.079 0.1518 0.0846 0.1495 0.0901 0.1472 0.0955 0.1443 0.1006 0.1413 0.1056 0.1377 0.1103 0.1341 0.1149 0.1299 0.1191 0.1257 0.1232 0.121 0.1268 0.1163 0.1303 0.1112 0.1332 0.1061 0.1361 0.1006 0.1383 0.0952 0.1406 0.0561 0.1485 0.017 0.1564 -0.0222 0.1635 -0.0615 0.1707 -0.0673 0.1706 -0.0732 0.1706 -0.0791 0.1698 -0.0849 0.169 -0.0906 0.1674 -0.0962 0.1659 -0.1017 0.1636 -0.1071 0.1613 -0.1122 0.1583 -0.1173 0.1554 -0.1219 0.1517 -0.1265 0.1481 -0.1307 0.1439 -0.1348 0.1398 -0.1384 0.1351 -0.1419 0.1304 -0.1448 0.1253 -0.1477 0.1201 -0.15 0.1147 -0.1522 0.1092 -0.1537 0.1035 -0.1552 0.0978 -0.1559 0.092 -0.1566 0.0862 -0.1566 0.0803 -0.1565 0.0744 -0.1557 0.0686 -0.1549 0.0627 -0.1534 0.057 -0.1518 0.0514 -0.1495 0.0459 -0.1472 0.0405 -0.1443 0.0354 -0.1413 0.0304 -0.1377 0.0257 -0.1341 0.0211 -0.1299 0.0169 -0.1257 0.0128 -0.121 0.0092 -0.1163 0.0057 -0.1112 0.0028 -0.1061 -0.0001 -0.1006 -0.0023 -0.0952 -0.0046 -0.0561 -0.0125 Z"],"focus":["M-0.0692 -0.1383Q-0.0606 -0.1419 -0.0516 -0.1444 -0.0425 -0.1468 -0.0333 -0.148 -0.024 -0.1493 -0.0147 -0.1493 -0.0053 -0.1493 0.004 -0.1481 0.0133 -0.147 0.0223 -0.1446 0.0313 -0.1422 0.04 -0.1386 0.0486 -0.1351 0.0567 -0.1304 0.0649 -0.1257 0.0723 -0.1201 0.0797 -0.1144 0.0864 -0.1078 0.093 -0.1012 0.0987 -0.0938 0.1044 -0.0864 0.1091 -0.0783 0.1138 -0.0702 0.1246 -0.0408 0.1353 -0.0113 0.1449 0.0185 0.1544 0.0483 0.1557 0.0576 0.1569 0.0669 0.157 0.0762 0.157 0.0856 0.1558 0.0949 0.1546 0.1041 0.1522 0.1132 0.1498 0.1222 0.1462 0.1309 0.1427 0.1395 0.138 0.1476 0.1334 0.1557 0.1277 0.1632 0.122 0.1706 0.1154 0.1772 0.1088 0.1839 0.1014 0.1896 0.094 0.1953 0.0859 0.2 0.0779 0.2047 0.0692 0.2083 0.0606 0.2119 0.0516 0.2144 0.0425 0.2168 0.0333 0.218 0.024 0.2193 0.0147 0.2193 0.0053 0.2193 -0.004 0.2181 -0.0133 0.217 -0.0223 0.2146 -0.0313 0.2122 -0.04 0.2086 -0.0486 0.2051 -0.0567 0.2004 -0.0649 0.1957 -0.0723 0.1901 -0.0797 0.1844 -0.0864 0.1778 -0.093 0.1712 -0.0987 0.1638 -0.1044 0.1564 -0.1091 0.1483 -0.1138 0.1402 -0.1246 0.1108 -0.1353 0.0813 -0.1449 0.0515 -0.1544 0.0217 -0.1557 0.0124 -0.1569 0.0031 -0.157 -0.0062 -0.157 -0.0156 -0.1558 -0.0249 -0.1546 -0.0341 -0.1522 -0.0432 -0.1498 -0.0522 -0.1462 -0.0609 -0.1427 -0.0695 -0.138 -0.0776 -0.1334 -0.0857 -0.1277 -0.0932 -0.122 -0.1006 -0.1154 -0.1072 -0.1088 -0.1139 -0.1014 -0.1196 -0.094 -0.1253 -0.0859 -0.13 -0.0779 -0.1347 -0.0692 -0.1383 Z","M0.0516 -0.1444Q0.0606 -0.1419 0.0692 -0.1383 0.0779 -0.1347 0.0859 -0.13 0.094 -0.1253 0.1014 -0.1196 0.1088 -0.1139 0.1154 -0.1072 0.122 -0.1006 0.1277 -0.0932 0.1334 -0.0857 0.138 -0.0776 0.1427 -0.0695 0.1462 -0.0609 0.1498 -0.0522 0.1522 -0.0432 0.1546 -0.0341 0.1558 -0.0249 0.157 -0.0156 0.157 -0.0062 0.1569 0.0031 0.1557 0.0124 0.1544 0.0217 0.1449 0.0515 0.1353 0.0813 0.1246 0.1108 0.1138 0.1402 0.1091 0.1483 0.1044 0.1564 0.0987 0.1638 0.093 0.1712 0.0864 0.1778 0.0797 0.1844 0.0723 0.1901 0.0649 0.1957 0.0567 0.2004 0.0486 0.2051 0.04 0.2086 0.0313 0.2122 0.0223 0.2146 0.0133 0.217 0.004 0.2181 -0.0053 0.2193 -0.0147 0.2193 -0.024 0.2193 -0.0333 0.218 -0.0425 0.2168 -0.0516 0.2144 -0.0606 0.2119 -0.0692 0.2083 -0.0779 0.2047 -0.0859 0.2 -0.094 0.1953 -0.1014 0.1896 -0.1088 0.1839 -0.1154 0.1772 -0.122 0.1706 -0.1277 0.1632 -0.1334 0.1557 -0.138 0.1476 -0.1427 0.1395 -0.1462 0.1309 -0.1498 0.1222 -0.1522 0.1132 -0.1546 0.1041 -0.1558 0.0949 -0.157 0.0856 -0.157 0.0762 -0.1569 0.0669 -0.1557 0.0576 -0.1544 0.0483 -0.1449 0.0185 -0.1353 -0.0113 -0.1246 -0.0408 -0.1138 -0.0702 -0.1091 -0.0783 -0.1044 -0.0864 -0.0987 -0.0938 -0.093 -0.1012 -0.0864 -0.1078 -0.0797 -0.1144 -0.0723 -0.1201 -0.0649 -0.1257 -0.0567 -0.1304 -0.0486 -0.1351 -0.04 -0.1386 -0.0313 -0.1422 -0.0223 -0.1446 -0.0133 -0.147 -0.004 -0.1481 0.0053 -0.1493 0.0147 -0.1493 0.024 -0.1493 0.0333 -0.148 0.0425 -0.1468 0.0516 -0.1444 Z"],"surprise":["M-0.0106 -0.3263Q0 -0.327 0.0106 -0.3263 0.0213 -0.3256 0.0317 -0.3235 0.0422 -0.3214 0.0523 -0.318 0.0624 -0.3146 0.0719 -0.3099 0.0815 -0.3052 0.0904 -0.2992 0.0992 -0.2933 0.1072 -0.2863 0.1153 -0.2793 0.1223 -0.2712 0.1293 -0.2632 0.1352 -0.2544 0.1412 -0.2455 0.1459 -0.2359 0.1506 -0.2264 0.154 -0.2163 0.1574 -0.2062 0.1595 -0.1957 0.1616 -0.1853 0.1623 -0.0926 0.163 0 0.1623 0.0926 0.1616 0.1853 0.1595 0.1957 0.1574 0.2062 0.154 0.2163 0.1506 0.2264 0.1459 0.2359 0.1412 0.2455 0.1352 0.2544 0.1293 0.2632 0.1223 0.2712 0.1153 0.2793 0.1072 0.2863 0.0992 0.2933 0.0904 0.2992 0.0815 0.3052 0.0719 0.3099 0.0624 0.3146 0.0523 0.318 0.0422 0.3214 0.0317 0.3235 0.0213 0.3256 0.0106 0.3263 0 0.327 -0.0106 0.3263 -0.0213 0.3256 -0.0317 0.3235 -0.0422 0.3214 -0.0523 0.318 -0.0624 0.3146 -0.0719 0.3099 -0.0815 0.3052 -0.0904 0.2992 -0.0992 0.2933 -0.1072 0.2863 -0.1153 0.2793 -0.1223 0.2712 -0.1293 0.2632 -0.1352 0.2544 -0.1412 0.2455 -0.1459 0.2359 -0.1506 0.2264 -0.154 0.2163 -0.1574 0.2062 -0.1595 0.1957 -0.1616 0.1853 -0.1623 0.0926 -0.163 0 -0.1623 -0.0926 -0.1616 -0.1853 -0.1595 -0.1957 -0.1574 -0.2062 -0.154 -0.2163 -0.1506 -0.2264 -0.1459 -0.2359 -0.1412 -0.2455 -0.1352 -0.2544 -0.1293 -0.2632 -0.1223 -0.2712 -0.1153 -0.2793 -0.1072 -0.2863 -0.0992 -0.2933 -0.0904 -0.2992 -0.0815 -0.3052 -0.0719 -0.3099 -0.0624 -0.3146 -0.0523 -0.318 -0.0422 -0.3214 -0.0317 -0.3235 -0.0213 -0.3256 -0.0106 -0.3263 Z","M-0.0106 -0.3263Q0 -0.327 0.0106 -0.3263 0.0213 -0.3256 0.0317 -0.3235 0.0422 -0.3214 0.0523 -0.318 0.0624 -0.3146 0.0719 -0.3099 0.0815 -0.3052 0.0904 -0.2992 0.0992 -0.2933 0.1072 -0.2863 0.1153 -0.2793 0.1223 -0.2712 0.1293 -0.2632 0.1352 -0.2544 0.1412 -0.2455 0.1459 -0.2359 0.1506 -0.2264 0.154 -0.2163 0.1574 -0.2062 0.1595 -0.1957 0.1616 -0.1853 0.1623 -0.0926 0.163 0 0.1623 0.0926 0.1616 0.1853 0.1595 0.1957 0.1574 0.2062 0.154 0.2163 0.1506 0.2264 0.1459 0.2359 0.1412 0.2455 0.1352 0.2544 0.1293 0.2632 0.1223 0.2712 0.1153 0.2793 0.1072 0.2863 0.0992 0.2933 0.0904 0.2992 0.0815 0.3052 0.0719 0.3099 0.0624 0.3146 0.0523 0.318 0.0422 0.3214 0.0317 0.3235 0.0213 0.3256 0.0106 0.3263 0 0.327 -0.0106 0.3263 -0.0213 0.3256 -0.0317 0.3235 -0.0422 0.3214 -0.0523 0.318 -0.0624 0.3146 -0.0719 0.3099 -0.0815 0.3052 -0.0904 0.2992 -0.0992 0.2933 -0.1072 0.2863 -0.1153 0.2793 -0.1223 0.2712 -0.1293 0.2632 -0.1352 0.2544 -0.1412 0.2455 -0.1459 0.2359 -0.1506 0.2264 -0.154 0.2163 -0.1574 0.2062 -0.1595 0.1957 -0.1616 0.1853 -0.1623 0.0926 -0.163 0 -0.1623 -0.0926 -0.1616 -0.1853 -0.1595 -0.1957 -0.1574 -0.2062 -0.154 -0.2163 -0.1506 -0.2264 -0.1459 -0.2359 -0.1412 -0.2455 -0.1352 -0.2544 -0.1293 -0.2632 -0.1223 -0.2712 -0.1153 -0.2793 -0.1072 -0.2863 -0.0992 -0.2933 -0.0904 -0.2992 -0.0815 -0.3052 -0.0719 -0.3099 -0.0624 -0.3146 -0.0523 -0.318 -0.0422 -0.3214 -0.0317 -0.3235 -0.0213 -0.3256 -0.0106 -0.3263 Z"],"squeeze":["M-0.1502 -0.225Q-0.1393 -0.226 -0.1261 -0.225 -0.1129 -0.2241 -0.1001 -0.2212 -0.0872 -0.2183 -0.0752 -0.2135 -0.0633 -0.2088 -0.0515 -0.2023 -0.0397 -0.1957 -0.0273 -0.1875 -0.015 -0.1793 -0.0017 -0.1696 0.0117 -0.1598 0.0261 -0.1487 0.0405 -0.1376 0.0559 -0.1253 0.0714 -0.113 0.0878 -0.0997 0.1041 -0.0865 0.1212 -0.0725 0.1383 -0.0585 0.1559 -0.044 0.1735 -0.0295 0.1912 -0.0147 0.209 0 0.1922 0.0147 0.1754 0.0295 0.1588 0.044 0.1421 0.0585 0.1259 0.0725 0.1097 0.0865 0.0942 0.0997 0.0787 0.113 0.064 0.1253 0.0493 0.1376 0.0357 0.1487 0.022 0.1598 0.0093 0.1696 -0.0034 0.1793 -0.0152 0.1875 -0.027 0.1957 -0.0384 0.2023 -0.0498 0.2088 -0.0614 0.2135 -0.0731 0.2183 -0.0858 0.2212 -0.0984 0.2241 -0.1116 0.225 -0.1247 0.226 -0.1356 0.225 -0.1466 0.2241 -0.1527 0.2212 -0.1588 0.2183 -0.1597 0.2135 -0.1605 0.2088 -0.1571 0.2023 -0.1536 0.1957 -0.1468 0.1875 -0.1399 0.1793 -0.1305 0.1696 -0.121 0.1598 -0.1094 0.1487 -0.0979 0.1376 -0.0846 0.1253 -0.0714 0.113 -0.0568 0.0997 -0.0422 0.0865 -0.0266 0.0725 -0.011 0.0585 0.0053 0.044 0.0216 0.0295 0.0383 0.0147 0.055 0 0.0373 -0.0147 0.0197 -0.0295 0.0025 -0.044 -0.0148 -0.0585 -0.0313 -0.0725 -0.0478 -0.0865 -0.0632 -0.0997 -0.0787 -0.113 -0.0927 -0.1253 -0.1068 -0.1376 -0.119 -0.1487 -0.1313 -0.1598 -0.1414 -0.1696 -0.1515 -0.1793 -0.1589 -0.1875 -0.1662 -0.1957 -0.1701 -0.2023 -0.174 -0.2088 -0.1735 -0.2135 -0.1729 -0.2183 -0.167 -0.2212 -0.1611 -0.2241 -0.1502 -0.225 Z","M0.1116 -0.225Q0.1247 -0.226 0.1356 -0.225 0.1466 -0.2241 0.1527 -0.2212 0.1588 -0.2183 0.1597 -0.2135 0.1605 -0.2088 0.1571 -0.2023 0.1536 -0.1957 0.1468 -0.1875 0.1399 -0.1793 0.1305 -0.1696 0.121 -0.1598 0.1094 -0.1487 0.0979 -0.1376 0.0846 -0.1253 0.0714 -0.113 0.0568 -0.0997 0.0422 -0.0865 0.0266 -0.0725 0.011 -0.0585 -0.0053 -0.044 -0.0216 -0.0295 -0.0383 -0.0147 -0.055 0 -0.0373 0.0147 -0.0197 0.0295 -0.0025 0.044 0.0148 0.0585 0.0313 0.0725 0.0478 0.0865 0.0632 0.0997 0.0787 0.113 0.0927 0.1253 0.1068 0.1376 0.119 0.1487 0.1313 0.1598 0.1414 0.1696 0.1515 0.1793 0.1589 0.1875 0.1662 0.1957 0.1701 0.2023 0.174 0.2088 0.1735 0.2135 0.1729 0.2183 0.167 0.2212 0.1611 0.2241 0.1502 0.225 0.1393 0.226 0.1261 0.225 0.1129 0.2241 0.1001 0.2212 0.0872 0.2183 0.0752 0.2135 0.0633 0.2088 0.0515 0.2023 0.0397 0.1957 0.0273 0.1875 0.015 0.1793 0.0017 0.1696 -0.0117 0.1598 -0.0261 0.1487 -0.0405 0.1376 -0.0559 0.1253 -0.0714 0.113 -0.0878 0.0997 -0.1041 0.0865 -0.1212 0.0725 -0.1383 0.0585 -0.1559 0.044 -0.1735 0.0295 -0.1912 0.0147 -0.209 0 -0.1922 -0.0147 -0.1754 -0.0295 -0.1588 -0.044 -0.1421 -0.0585 -0.1259 -0.0725 -0.1097 -0.0865 -0.0942 -0.0997 -0.0787 -0.113 -0.064 -0.1253 -0.0493 -0.1376 -0.0357 -0.1487 -0.022 -0.1598 -0.0093 -0.1696 0.0034 -0.1793 0.0152 -0.1875 0.027 -0.1957 0.0384 -0.2023 0.0498 -0.2088 0.0614 -0.2135 0.0731 -0.2183 0.0858 -0.2212 0.0984 -0.2241 0.1116 -0.225 Z"],"love":["M-0.0003 -0.1104Q0 -0.108 0.0003 -0.1104 0.0005 -0.1128 0.0024 -0.1196 0.0043 -0.1264 0.0091 -0.1362 0.0138 -0.1459 0.0224 -0.1568 0.0309 -0.1676 0.0433 -0.1774 0.0557 -0.1871 0.0715 -0.1938 0.0873 -0.2005 0.1053 -0.2027 0.1233 -0.2049 0.1419 -0.202 0.1604 -0.199 0.1776 -0.191 0.1948 -0.183 0.2087 -0.1708 0.2226 -0.1585 0.2317 -0.1432 0.2407 -0.128 0.2439 -0.111 0.247 -0.094 0.2439 -0.0765 0.2407 -0.059 0.2317 -0.0419 0.2226 -0.0247 0.2087 -0.0083 0.1948 0.008 0.1776 0.0235 0.1604 0.039 0.1419 0.0537 0.1233 0.0684 0.1053 0.0825 0.0873 0.0965 0.0715 0.1098 0.0557 0.1231 0.0433 0.1354 0.0309 0.1476 0.0224 0.1583 0.0138 0.1689 0.0091 0.1773 0.0043 0.1856 0.0024 0.191 0.0005 0.1963 0.0003 0.1982 0 0.2 -0.0003 0.1982 -0.0005 0.1963 -0.0024 0.191 -0.0043 0.1856 -0.0091 0.1773 -0.0138 0.1689 -0.0224 0.1583 -0.0309 0.1476 -0.0433 0.1354 -0.0557 0.1231 -0.0715 0.1098 -0.0873 0.0965 -0.1053 0.0825 -0.1233 0.0684 -0.1419 0.0537 -0.1604 0.039 -0.1776 0.0235 -0.1948 0.008 -0.2087 -0.0083 -0.2226 -0.0247 -0.2317 -0.0419 -0.2407 -0.059 -0.2439 -0.0765 -0.247 -0.094 -0.2439 -0.111 -0.2407 -0.128 -0.2317 -0.1432 -0.2226 -0.1585 -0.2087 -0.1708 -0.1948 -0.183 -0.1776 -0.191 -0.1604 -0.199 -0.1419 -0.202 -0.1233 -0.2049 -0.1053 -0.2027 -0.0873 -0.2005 -0.0715 -0.1938 -0.0557 -0.1871 -0.0433 -0.1774 -0.0309 -0.1676 -0.0224 -0.1568 -0.0138 -0.1459 -0.0091 -0.1362 -0.0043 -0.1264 -0.0024 -0.1196 -0.0005 -0.1128 -0.0003 -0.1104 Z","M-0.0003 -0.1104Q0 -0.108 0.0003 -0.1104 0.0005 -0.1128 0.0024 -0.1196 0.0043 -0.1264 0.0091 -0.1362 0.0138 -0.1459 0.0224 -0.1568 0.0309 -0.1676 0.0433 -0.1774 0.0557 -0.1871 0.0715 -0.1938 0.0873 -0.2005 0.1053 -0.2027 0.1233 -0.2049 0.1419 -0.202 0.1604 -0.199 0.1776 -0.191 0.1948 -0.183 0.2087 -0.1708 0.2226 -0.1585 0.2317 -0.1432 0.2407 -0.128 0.2439 -0.111 0.247 -0.094 0.2439 -0.0765 0.2407 -0.059 0.2317 -0.0419 0.2226 -0.0247 0.2087 -0.0083 0.1948 0.008 0.1776 0.0235 0.1604 0.039 0.1419 0.0537 0.1233 0.0684 0.1053 0.0825 0.0873 0.0965 0.0715 0.1098 0.0557 0.1231 0.0433 0.1354 0.0309 0.1476 0.0224 0.1583 0.0138 0.1689 0.0091 0.1773 0.0043 0.1856 0.0024 0.191 0.0005 0.1963 0.0003 0.1982 0 0.2 -0.0003 0.1982 -0.0005 0.1963 -0.0024 0.191 -0.0043 0.1856 -0.0091 0.1773 -0.0138 0.1689 -0.0224 0.1583 -0.0309 0.1476 -0.0433 0.1354 -0.0557 0.1231 -0.0715 0.1098 -0.0873 0.0965 -0.1053 0.0825 -0.1233 0.0684 -0.1419 0.0537 -0.1604 0.039 -0.1776 0.0235 -0.1948 0.008 -0.2087 -0.0083 -0.2226 -0.0247 -0.2317 -0.0419 -0.2407 -0.059 -0.2439 -0.0765 -0.247 -0.094 -0.2439 -0.111 -0.2407 -0.128 -0.2317 -0.1432 -0.2226 -0.1585 -0.2087 -0.1708 -0.1948 -0.183 -0.1776 -0.191 -0.1604 -0.199 -0.1419 -0.202 -0.1233 -0.2049 -0.1053 -0.2027 -0.0873 -0.2005 -0.0715 -0.1938 -0.0557 -0.1871 -0.0433 -0.1774 -0.0309 -0.1676 -0.0224 -0.1568 -0.0138 -0.1459 -0.0091 -0.1362 -0.0043 -0.1264 -0.0024 -0.1196 -0.0005 -0.1128 -0.0003 -0.1104 Z"],"star":["M-0.0146 -0.2619Q0 -0.2823 0.0146 -0.2619 0.0292 -0.2414 0.0351 -0.2042 0.041 -0.1669 0.0437 -0.1445 0.0464 -0.122 0.0513 -0.1142 0.0563 -0.1063 0.0622 -0.1016 0.0682 -0.0969 0.0737 -0.0916 0.0792 -0.0863 0.084 -0.0803 0.0889 -0.0743 0.0932 -0.0678 0.0975 -0.0614 0.1047 -0.056 0.112 -0.0506 0.1325 -0.0476 0.1531 -0.0447 0.1873 -0.0383 0.2215 -0.0318 0.2402 -0.0159 0.259 0 0.2402 0.0159 0.2215 0.0318 0.1873 0.0383 0.1531 0.0447 0.1325 0.0476 0.112 0.0506 0.1047 0.056 0.0975 0.0614 0.0932 0.0678 0.0889 0.0743 0.084 0.0803 0.0792 0.0863 0.0737 0.0916 0.0682 0.0969 0.0622 0.1016 0.0563 0.1063 0.0513 0.1142 0.0464 0.122 0.0437 0.1445 0.041 0.1669 0.0351 0.2042 0.0292 0.2414 0.0146 0.2619 0 0.2823 -0.0146 0.2619 -0.0292 0.2414 -0.0351 0.2042 -0.041 0.1669 -0.0437 0.1445 -0.0464 0.122 -0.0513 0.1142 -0.0563 0.1063 -0.0622 0.1016 -0.0682 0.0969 -0.0737 0.0916 -0.0792 0.0863 -0.084 0.0803 -0.0889 0.0743 -0.0932 0.0678 -0.0975 0.0614 -0.1047 0.056 -0.112 0.0506 -0.1325 0.0476 -0.1531 0.0447 -0.1873 0.0383 -0.2215 0.0318 -0.2402 0.0159 -0.259 0 -0.2402 -0.0159 -0.2215 -0.0318 -0.1873 -0.0383 -0.1531 -0.0447 -0.1325 -0.0476 -0.112 -0.0506 -0.1047 -0.056 -0.0975 -0.0614 -0.0932 -0.0678 -0.0889 -0.0743 -0.084 -0.0803 -0.0792 -0.0863 -0.0737 -0.0916 -0.0682 -0.0969 -0.0622 -0.1016 -0.0563 -0.1063 -0.0513 -0.1142 -0.0464 -0.122 -0.0437 -0.1445 -0.041 -0.1669 -0.0351 -0.2042 -0.0292 -0.2414 -0.0146 -0.2619 Z","M-0.0146 -0.2619Q0 -0.2823 0.0146 -0.2619 0.0292 -0.2414 0.0351 -0.2042 0.041 -0.1669 0.0437 -0.1445 0.0464 -0.122 0.0513 -0.1142 0.0563 -0.1063 0.0622 -0.1016 0.0682 -0.0969 0.0737 -0.0916 0.0792 -0.0863 0.084 -0.0803 0.0889 -0.0743 0.0932 -0.0678 0.0975 -0.0614 0.1047 -0.056 0.112 -0.0506 0.1325 -0.0476 0.1531 -0.0447 0.1873 -0.0383 0.2215 -0.0318 0.2402 -0.0159 0.259 0 0.2402 0.0159 0.2215 0.0318 0.1873 0.0383 0.1531 0.0447 0.1325 0.0476 0.112 0.0506 0.1047 0.056 0.0975 0.0614 0.0932 0.0678 0.0889 0.0743 0.084 0.0803 0.0792 0.0863 0.0737 0.0916 0.0682 0.0969 0.0622 0.1016 0.0563 0.1063 0.0513 0.1142 0.0464 0.122 0.0437 0.1445 0.041 0.1669 0.0351 0.2042 0.0292 0.2414 0.0146 0.2619 0 0.2823 -0.0146 0.2619 -0.0292 0.2414 -0.0351 0.2042 -0.041 0.1669 -0.0437 0.1445 -0.0464 0.122 -0.0513 0.1142 -0.0563 0.1063 -0.0622 0.1016 -0.0682 0.0969 -0.0737 0.0916 -0.0792 0.0863 -0.084 0.0803 -0.0889 0.0743 -0.0932 0.0678 -0.0975 0.0614 -0.1047 0.056 -0.112 0.0506 -0.1325 0.0476 -0.1531 0.0447 -0.1873 0.0383 -0.2215 0.0318 -0.2402 0.0159 -0.259 0 -0.2402 -0.0159 -0.2215 -0.0318 -0.1873 -0.0383 -0.1531 -0.0447 -0.1325 -0.0476 -0.112 -0.0506 -0.1047 -0.056 -0.0975 -0.0614 -0.0932 -0.0678 -0.0889 -0.0743 -0.084 -0.0803 -0.0792 -0.0863 -0.0737 -0.0916 -0.0682 -0.0969 -0.0622 -0.1016 -0.0563 -0.1063 -0.0513 -0.1142 -0.0464 -0.122 -0.0437 -0.1445 -0.041 -0.1669 -0.0351 -0.2042 -0.0292 -0.2414 -0.0146 -0.2619 Z"],"sad":["M-0.052 -0.0241Q-0.0439 -0.0308 -0.0356 -0.0369 -0.0272 -0.0431 -0.0186 -0.0485 -0.01 -0.054 -0.0011 -0.0587 0.0079 -0.0635 0.0171 -0.0674 0.0264 -0.0714 0.0359 -0.0745 0.0454 -0.0776 0.0552 -0.0799 0.065 -0.0821 0.075 -0.0833 0.085 -0.0845 0.095 -0.0848 0.1051 -0.085 0.1186 -0.0819 0.1321 -0.0788 0.1434 -0.0707 0.1546 -0.0627 0.162 -0.051 0.1694 -0.0392 0.1717 -0.0256 0.174 -0.0119 0.1709 0.0016 0.1678 0.0151 0.1597 0.0264 0.1517 0.0376 0.14 0.045 0.1282 0.0524 0.1146 0.0547 0.1009 0.057 0.0981 0.057 0.0953 0.0571 0.0924 0.0575 0.0895 0.0578 0.0864 0.0585 0.0833 0.0592 0.08 0.0603 0.0766 0.0614 0.073 0.063 0.0694 0.0645 0.0654 0.0666 0.0615 0.0687 0.0572 0.0714 0.053 0.0741 0.0484 0.0775 0.0439 0.0808 0.0391 0.0848 0.0343 0.0889 0.0292 0.0936 0.0242 0.0983 0.019 0.1038 0.0137 0.1092 0.0083 0.1154 0.0029 0.1216 -0.0026 0.1285 -0.0082 0.1354 -0.0138 0.143 -0.0195 0.1507 -0.0253 0.159 -0.031 0.1674 -0.0369 0.1765 -0.0428 0.1856 -0.0523 0.1957 -0.0617 0.2058 -0.0744 0.2115 -0.087 0.2172 -0.1008 0.2176 -0.1147 0.218 -0.1276 0.2131 -0.1406 0.2082 -0.1507 0.1987 -0.1608 0.1893 -0.1665 0.1766 -0.1722 0.164 -0.1726 0.1502 -0.173 0.1363 -0.1681 0.1234 -0.1632 0.1104 -0.1562 0.0995 -0.1492 0.0886 -0.1421 0.0784 -0.135 0.0681 -0.1278 0.0584 -0.1206 0.0487 -0.1133 0.0395 -0.1059 0.0304 -0.0985 0.0219 -0.091 0.0133 -0.0834 0.0054 -0.0757 -0.0026 -0.0679 -0.0099 -0.06 -0.0173 -0.052 -0.0241 Z","M0.0356 -0.0369Q0.0439 -0.0308 0.052 -0.0241 0.06 -0.0173 0.0679 -0.0099 0.0757 -0.0026 0.0834 0.0054 0.091 0.0133 0.0985 0.0219 0.1059 0.0304 0.1133 0.0395 0.1206 0.0487 0.1278 0.0584 0.135 0.0681 0.1421 0.0784 0.1492 0.0886 0.1562 0.0995 0.1632 0.1104 0.1681 0.1234 0.173 0.1363 0.1726 0.1502 0.1722 0.164 0.1665 0.1766 0.1608 0.1893 0.1507 0.1987 0.1406 0.2082 0.1276 0.2131 0.1147 0.218 0.1008 0.2176 0.087 0.2172 0.0744 0.2115 0.0617 0.2058 0.0523 0.1957 0.0428 0.1856 0.0369 0.1765 0.031 0.1674 0.0253 0.159 0.0195 0.1507 0.0138 0.143 0.0082 0.1354 0.0026 0.1285 -0.0029 0.1216 -0.0083 0.1154 -0.0137 0.1092 -0.019 0.1038 -0.0242 0.0983 -0.0292 0.0936 -0.0343 0.0889 -0.0391 0.0848 -0.0439 0.0808 -0.0484 0.0775 -0.053 0.0741 -0.0572 0.0714 -0.0615 0.0687 -0.0654 0.0666 -0.0694 0.0645 -0.073 0.063 -0.0766 0.0614 -0.08 0.0603 -0.0833 0.0592 -0.0864 0.0585 -0.0895 0.0578 -0.0924 0.0575 -0.0953 0.0571 -0.0981 0.057 -0.1009 0.057 -0.1146 0.0547 -0.1282 0.0524 -0.14 0.045 -0.1517 0.0376 -0.1597 0.0264 -0.1678 0.0151 -0.1709 0.0016 -0.174 -0.0119 -0.1717 -0.0256 -0.1694 -0.0392 -0.162 -0.051 -0.1546 -0.0627 -0.1434 -0.0707 -0.1321 -0.0788 -0.1186 -0.0819 -0.1051 -0.085 -0.095 -0.0848 -0.085 -0.0845 -0.075 -0.0833 -0.065 -0.0821 -0.0552 -0.0799 -0.0454 -0.0776 -0.0359 -0.0745 -0.0264 -0.0714 -0.0171 -0.0674 -0.0079 -0.0635 0.0011 -0.0587 0.01 -0.054 0.0186 -0.0485 0.0272 -0.0431 0.0356 -0.0369 Z"],"sleep":["M-0.005 0.0776Q0 0.078 0.005 0.0776 0.0099 0.0772 0.0151 0.076 0.0204 0.0747 0.026 0.0724 0.0317 0.0701 0.0379 0.0667 0.0441 0.0632 0.0509 0.0584 0.0576 0.0535 0.0647 0.0473 0.0719 0.041 0.0794 0.0332 0.0869 0.0254 0.0946 0.0161 0.1024 0.0068 0.1097 0.0006 0.1169 -0.0057 0.126 -0.0087 0.1351 -0.0116 0.1446 -0.0109 0.1542 -0.0102 0.1627 -0.0059 0.1712 -0.0016 0.1774 0.0057 0.1837 0.0129 0.1867 0.022 0.1896 0.0311 0.1889 0.0406 0.1882 0.0502 0.1839 0.0587 0.1796 0.0672 0.1697 0.079 0.1599 0.0908 0.1498 0.1013 0.1396 0.1118 0.1292 0.121 0.1187 0.1301 0.1078 0.138 0.0969 0.1458 0.0854 0.1522 0.074 0.1585 0.0621 0.1633 0.0501 0.1681 0.0377 0.171 0.0253 0.174 0.0127 0.175 0 0.176 -0.0127 0.175 -0.0253 0.174 -0.0377 0.171 -0.0501 0.1681 -0.0621 0.1633 -0.074 0.1585 -0.0854 0.1522 -0.0969 0.1458 -0.1078 0.138 -0.1187 0.1301 -0.1292 0.121 -0.1396 0.1118 -0.1498 0.1013 -0.1599 0.0908 -0.1697 0.079 -0.1796 0.0672 -0.1839 0.0587 -0.1882 0.0502 -0.1889 0.0406 -0.1896 0.0311 -0.1867 0.022 -0.1837 0.0129 -0.1774 0.0057 -0.1712 -0.0016 -0.1627 -0.0059 -0.1542 -0.0102 -0.1446 -0.0109 -0.1351 -0.0116 -0.126 -0.0087 -0.1169 -0.0057 -0.1097 0.0006 -0.1024 0.0068 -0.0946 0.0161 -0.0869 0.0254 -0.0794 0.0332 -0.0719 0.041 -0.0647 0.0473 -0.0576 0.0535 -0.0509 0.0584 -0.0441 0.0632 -0.0379 0.0667 -0.0317 0.0701 -0.026 0.0724 -0.0204 0.0747 -0.0151 0.076 -0.0099 0.0772 -0.005 0.0776 Z","M-0.005 0.0776Q0 0.078 0.005 0.0776 0.0099 0.0772 0.0151 0.076 0.0204 0.0747 0.026 0.0724 0.0317 0.0701 0.0379 0.0667 0.0441 0.0632 0.0509 0.0584 0.0576 0.0535 0.0647 0.0473 0.0719 0.041 0.0794 0.0332 0.0869 0.0254 0.0946 0.0161 0.1024 0.0068 0.1097 0.0006 0.1169 -0.0057 0.126 -0.0087 0.1351 -0.0116 0.1446 -0.0109 0.1542 -0.0102 0.1627 -0.0059 0.1712 -0.0016 0.1774 0.0057 0.1837 0.0129 0.1867 0.022 0.1896 0.0311 0.1889 0.0406 0.1882 0.0502 0.1839 0.0587 0.1796 0.0672 0.1697 0.079 0.1599 0.0908 0.1498 0.1013 0.1396 0.1118 0.1292 0.121 0.1187 0.1301 0.1078 0.138 0.0969 0.1458 0.0854 0.1522 0.074 0.1585 0.0621 0.1633 0.0501 0.1681 0.0377 0.171 0.0253 0.174 0.0127 0.175 0 0.176 -0.0127 0.175 -0.0253 0.174 -0.0377 0.171 -0.0501 0.1681 -0.0621 0.1633 -0.074 0.1585 -0.0854 0.1522 -0.0969 0.1458 -0.1078 0.138 -0.1187 0.1301 -0.1292 0.121 -0.1396 0.1118 -0.1498 0.1013 -0.1599 0.0908 -0.1697 0.079 -0.1796 0.0672 -0.1839 0.0587 -0.1882 0.0502 -0.1889 0.0406 -0.1896 0.0311 -0.1867 0.022 -0.1837 0.0129 -0.1774 0.0057 -0.1712 -0.0016 -0.1627 -0.0059 -0.1542 -0.0102 -0.1446 -0.0109 -0.1351 -0.0116 -0.126 -0.0087 -0.1169 -0.0057 -0.1097 0.0006 -0.1024 0.0068 -0.0946 0.0161 -0.0869 0.0254 -0.0794 0.0332 -0.0719 0.041 -0.0647 0.0473 -0.0576 0.0535 -0.0509 0.0584 -0.0441 0.0632 -0.0379 0.0667 -0.0317 0.0701 -0.026 0.0724 -0.0204 0.0747 -0.0151 0.076 -0.0099 0.0772 -0.005 0.0776 Z"],"dizzy":["M0 -0.219Q0 -0.25 0.0483 -0.2363 0.0967 -0.2226 0.1343 -0.1916 0.172 -0.1606 0.1934 -0.1185 0.2148 -0.0763 0.2174 -0.0306 0.2201 0.0151 0.2047 0.0566 0.1894 0.0981 0.1597 0.1289 0.1299 0.1597 0.0918 0.1755 0.0536 0.1912 0.0138 0.1903 -0.026 0.1894 -0.0608 0.1733 -0.0955 0.1571 -0.1199 0.1294 -0.1442 0.1018 -0.1549 0.0681 -0.1656 0.0344 -0.162 0.0007 -0.1584 -0.0329 -0.1423 -0.061 -0.1262 -0.0891 -0.1013 -0.1074 -0.0764 -0.1257 -0.0477 -0.1321 -0.019 -0.1385 0.0083 -0.133 0.0357 -0.1275 0.0573 -0.1123 0.0789 -0.097 0.0917 -0.0756 0.1045 -0.0542 0.1073 -0.0309 0.1101 -0.0075 0.1036 0.0135 0.0971 0.0345 0.0835 0.0499 0.0699 0.0653 0.0526 0.0732 0.0352 0.081 0.0176 0.081 0 0.081 0 0.05 0 0.019 0.0052 0.0216 0.0105 0.0242 0.0176 0.0236 0.0246 0.023 0.0316 0.0184 0.0387 0.0137 0.0435 0.0052 0.0483 -0.0033 0.0489 -0.0145 0.0495 -0.0256 0.0447 -0.0373 0.0398 -0.0489 0.0294 -0.0584 0.019 -0.0678 0.0042 -0.0724 -0.0106 -0.0771 -0.0274 -0.0749 -0.0442 -0.0727 -0.0599 -0.063 -0.0756 -0.0533 -0.0866 -0.0368 -0.0977 -0.0203 -0.1013 0.0007 -0.1049 0.0218 -0.0992 0.0439 -0.0936 0.066 -0.0784 0.0851 -0.0633 0.1041 -0.0405 0.1161 -0.0176 0.128 0.0096 0.1298 0.0368 0.1315 0.0638 0.1216 0.0908 0.1116 0.1126 0.0906 0.1343 0.0696 0.1463 0.0402 0.1582 0.0108 0.1573 -0.0224 0.1564 -0.0556 0.1415 -0.0869 0.1267 -0.1183 0.0993 -0.142 0.072 -0.1657 0.036 -0.1768 0 -0.188 0 -0.219 Z","M0 -0.219Q0 -0.25 0.0483 -0.2363 0.0967 -0.2226 0.1343 -0.1916 0.172 -0.1606 0.1934 -0.1185 0.2148 -0.0763 0.2174 -0.0306 0.2201 0.0151 0.2047 0.0566 0.1894 0.0981 0.1597 0.1289 0.1299 0.1597 0.0918 0.1755 0.0536 0.1912 0.0138 0.1903 -0.026 0.1894 -0.0608 0.1733 -0.0955 0.1571 -0.1199 0.1294 -0.1442 0.1018 -0.1549 0.0681 -0.1656 0.0344 -0.162 0.0007 -0.1584 -0.0329 -0.1423 -0.061 -0.1262 -0.0891 -0.1013 -0.1074 -0.0764 -0.1257 -0.0477 -0.1321 -0.019 -0.1385 0.0083 -0.133 0.0357 -0.1275 0.0573 -0.1123 0.0789 -0.097 0.0917 -0.0756 0.1045 -0.0542 0.1073 -0.0309 0.1101 -0.0075 0.1036 0.0135 0.0971 0.0345 0.0835 0.0499 0.0699 0.0653 0.0526 0.0732 0.0352 0.081 0.0176 0.081 0 0.081 0 0.05 0 0.019 0.0052 0.0216 0.0105 0.0242 0.0176 0.0236 0.0246 0.023 0.0316 0.0184 0.0387 0.0137 0.0435 0.0052 0.0483 -0.0033 0.0489 -0.0145 0.0495 -0.0256 0.0447 -0.0373 0.0398 -0.0489 0.0294 -0.0584 0.019 -0.0678 0.0042 -0.0724 -0.0106 -0.0771 -0.0274 -0.0749 -0.0442 -0.0727 -0.0599 -0.063 -0.0756 -0.0533 -0.0866 -0.0368 -0.0977 -0.0203 -0.1013 0.0007 -0.1049 0.0218 -0.0992 0.0439 -0.0936 0.066 -0.0784 0.0851 -0.0633 0.1041 -0.0405 0.1161 -0.0176 0.128 0.0096 0.1298 0.0368 0.1315 0.0638 0.1216 0.0908 0.1116 0.1126 0.0906 0.1343 0.0696 0.1463 0.0402 0.1582 0.0108 0.1573 -0.0224 0.1564 -0.0556 0.1415 -0.0869 0.1267 -0.1183 0.0993 -0.142 0.072 -0.1657 0.036 -0.1768 0 -0.188 0 -0.219 Z"]};
+  const stateIcons = {
+    idle: ['neutral', ''],
+    listening: [
+      'neutral',
+      '<path d="M1.41-.27Q1.61 0 1.41.27M1.73-.46Q2.07 0 1.73.46" stroke-width=".126"/>',
+    ],
+    thinking: ['suspect', '<path d="M.77-.64h.01m.31 0h.01m.31 0h.01" stroke-width=".18"/>'],
+    speaking: ['neutral', '<path d="M1.28-.15v.3m.29-.57v.54m.29-.68v.82m.29-.59v.36" stroke-width=".145"/>'],
+    working: ['focus', '<path d="M-.74.62H.18m.28 0h.17" stroke-width=".137"/>'],
+    success: ['smile', '<path d="M1.15-.4h.51m-.255-.255v.51" stroke-width=".126"/>'],
+    error: ['sad', ''],
+    sleeping: ['sleep', '<path d="M.94-.45h.31l-.31.36h.31M1.39-.8h.31l-.31.36h.31" stroke-width=".11"/>'],
+  };
+  const lines = {
+    idle: t('我在呢。', 'I’m here.'),
+    listening: t('你说，我听着。', 'I’m listening.'),
+    thinking: t('让我想想…', 'Let me think…'),
+    speaking: t('你好呀！', 'Hey there!'),
+    working: t('马上就好。', 'Almost done.'),
+    success: t('完成啦！', 'All done!'),
+    error: t('再试一次吧。', 'Let’s try again.'),
+    sleeping: t('晚安。', 'Good night.'),
+  };
+  let mode = 'stage',
+    color = themes[0][0],
+    hat = 'cap',
+    state = 'idle',
+    expression = 'neutral',
+    speed = 1;
+  let rotation = 0,
+    sequence = 0,
+    seqStart = 0,
+    toast = 0,
+    copyTimer = 0;
+  const each = (fn) => actors.forEach(fn);
+  const list = () => modes[mode === 'uses' ? 'stage' : mode];
+  const nowOption = () => (mode === 'eyes' ? expression : state);
+  const on = (button, value) => button.setAttribute('aria-pressed', String(value));
+  function picker(kind, items) {
+    const tray = document.querySelector('.' + kind + 's');
+    for (const [key, label] of items) {
+      const b = document.createElement('button');
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      b.dataset[kind] = key;
+      if (kind === 'color') {
+        b.innerHTML = '<i></i>';
+        b.style.setProperty('--tone', key);
+      } else if (key === 'none') {
+        b.innerHTML =
+          '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="m6 18 12-12"/></svg>';
+      } else {
+        const sample = document.createElement('monkee-character');
+        sample.setAttribute('static', '');
+        sample.setAttribute('hat', key);
+        document.body.append(sample);
+        const shape = sample.shadowRoot.querySelector('[data-hat]').cloneNode(true);
+        shape.removeAttribute('transform');
+        b.innerHTML = '<svg viewBox="0 0 100 65" aria-hidden="true"></svg>';
+        b.firstElementChild.append(shape);
+        const box = sample.shadowRoot.querySelector('[data-hat]').getBBox();
+        b.firstElementChild.setAttribute(
+          'viewBox',
+          [box.x - 3, box.y - 3, box.width + 6, box.height + 6].join(' '),
+        );
+        sample.remove();
+      }
+      b.onclick = () => {
+        if (kind === 'color') {
+          color = key;
+          root.style.setProperty('--active', key);
+        } else hat = key;
+        each((el) => (el[kind] = key));
+        for (const item of tray.children) on(item, item === b);
+        if (mode !== 'uses' && hero.state !== 'sleeping')
+          hero.play(kind === 'hat' && key !== 'none' ? 'hat' : 'nod');
+      };
+      on(b, kind === 'color' ? color === key : hat === key);
+      tray.append(b);
+    }
+  }
+  picker('color', themes);
+  picker('hat', hats);
+  // The toolbar uses the very same vector shapes as the component.
+  const hairIcon = $('mustache').firstElementChild;
+  const hornIcon = $('megaphone').firstElementChild;
+  const whisker = hero.shadowRoot.querySelector('[data-mustache] g');
+  for (const side of [-1, 1]) {
+    const half = whisker.cloneNode(true);
+    half.setAttribute('transform', 'scale(' + side + ' 1)');
+    hairIcon.append(half);
+  }
+  const banana = hero.shadowRoot.querySelector('[data-megaphone]').cloneNode(true);
+  banana.removeAttribute('display');
+  banana.removeAttribute('transform');
+  banana.querySelector('[data-rays]').remove();
+  hornIcon.append(banana);
+  function equipment(key, active) {
+    each((el) => (el[key] = active));
+    on($(key), active);
+  }
+  let previous;
+  function syncDirector() {
+    const active = mode === 'stage' && hero.state === 'speaking' && hero.mustache && hero.megaphone;
+    on($('direct'), active);
+    $('direct').lastElementChild.textContent = active ? t('结束喊话', 'Cut!') : t('导演喊话', 'Director');
+    if (english) $('direct').title = active ? 'Exit director mode' : 'Try director mode';
+    if (!active) previous = undefined;
+  }
+  for (const key of ['mustache', 'megaphone']) {
+    $(key).onclick = () => {
+      stop();
+      hero.stopAction();
+      equipment(key, !hero[key]);
+      syncDirector();
+      tip();
+    };
+  }
+  $('direct').onclick = () => {
+    stop();
+    hero.stopAction();
+    if ($('direct').getAttribute('aria-pressed') === 'true') {
+      const restore = previous ?? { state: 'idle', mustache: true, megaphone: true };
+      equipment('mustache', restore.mustache);
+      equipment('megaphone', restore.megaphone);
+      choose(restore.state);
+    } else {
+      previous = { state, mustache: hero.mustache, megaphone: hero.megaphone };
+      equipment('mustache', true);
+      equipment('megaphone', true);
+      choose('speaking');
+    }
+  };
+  $('emphasize').onclick = () => {
+    stop();
+    if (!hero.play('emphasize')) {
+      equipment('megaphone', true);
+      choose('speaking');
+    }
+  };
+  function icon(key) {
+    const [face, accent] = mode === 'eyes' ? [key, ''] : stateIcons[key];
+    const x = accent ? -0.46 : 0;
+    const d = eyePaths[face];
+    return `<svg viewBox="-2.18 -1.18 4.36 2.36" aria-hidden="true">
+      <g transform="scale(1.96) translate(${x / 2} 0)"><path transform="translate(-.31 0)" d="${d[0]}"/><path transform="translate(.31 0)" d="${d[1]}"/></g>
+      <g class="detail" fill="none" stroke="currentColor" transform="translate(-.18 0)">${accent}</g></svg>`;
+  }
+  function drawDock() {
+    $('dock').replaceChildren();
+    for (const [key, text] of Object.entries(list())) {
+      const b = document.createElement('button');
+      b.dataset.value = key;
+      b.innerHTML = icon(key) + '<span>' + text + '</span>';
+      b.onclick = () => {
+        stop();
+        choose(key, true);
+      };
+      $('dock').append(b);
+    }
+    $('dock').setAttribute(
+      'aria-label',
+      mode === 'eyes' ? t('选择表情', 'Choose an expression') : t('选择动作', 'Choose a state'),
+    );
+  }
+  function tip(text = '', ttl = 0) {
+    clearTimeout(toast);
+    $('tips').hidden = mode !== 'stage' || !!text;
+    $('tip').hidden = !$('tips').hidden;
+    $('tip').textContent =
+      text ||
+      (mode === 'eyes'
+        ? t('点选眼形，试试连续切换。', 'Tap a few faces in a row.')
+        : t('切换下方状态，比较不同尺寸的表现。', 'Pick a state to compare all three sizes.'));
+    if (ttl) toast = setTimeout(() => tip(), ttl);
+  }
+  function choose(key, clicked = false) {
+    if (clicked) hero.stopAction();
+    if (mode === 'eyes') expression = key;
+    else state = key;
+    each((el) => {
+      el.state = mode === 'eyes' ? 'idle' : state;
+      el.expression = mode === 'eyes' ? expression : 'auto';
+    });
+    $('line').textContent = lines[state];
+    const token = $('token');
+    token.hidden = mode !== 'uses' || !['thinking', 'working', 'success', 'error'].includes(state);
+    token.className = state;
+    token.textContent = { thinking: '…', working: '0', success: '✓', error: '!' }[state] || '';
+    if (state === 'working' && !sequence) token.textContent = '··';
+    for (const b of $('dock').children) on(b, b.dataset.value === key);
+    if (clicked && mode === 'stage') {
+      if (key === 'idle') hero.play('wave');
+      if (key === 'success') hero.play('jump');
+      if (key === 'listening') hero.play('nod');
+    }
+    syncDirector();
+    tip();
+  }
+  function change(view) {
+    stop();
+    hero.stopAction();
+    mode = view;
+    root.dataset.mode = mode;
+    $('stage').hidden = view === 'uses';
+    $('uses').hidden = view !== 'uses';
+    for (const b of document.querySelectorAll('nav button')) on(b, b.dataset.mode === view);
+    hero.follow = view === 'stage' ? 'page' : 'local';
+    drawDock();
+    choose(nowOption());
+    if (view === 'uses') requestAnimationFrame(measure);
+  }
+  for (const b of document.querySelectorAll('nav button')) b.onclick = () => change(b.dataset.mode);
+  function measure() {
+    gallery.forEach((el) => {
+      const width = Math.round(el.getBoundingClientRect().width);
+      if (width) el.closest('.try').querySelector('.label').firstChild.nodeValue = width + ' px';
+    });
+  }
+  new ResizeObserver(measure).observe($('uses'));
+  function stop() {
+    clearTimeout(rotation);
+    rotation = 0;
+    on($('auto'), false);
+    $('auto').title = t('自动轮播', 'Start autoplay');
+    $('auto').setAttribute('aria-label', $('auto').title);
+    cancelAnimationFrame(sequence);
+    sequence = 0;
+    for (const item of gallery) item.setLevel(null);
+    for (const bar of $('bars').children) bar.style.transform = '';
+    $('say').textContent = t('试试语音动效', 'Voice demo');
+    $('say').setAttribute('aria-label', t('模拟说话音量', 'Voice demo with simulated volume'));
+    $('run').textContent = t('模拟一个任务', 'Run task');
+  }
+  function cycle() {
+    const keys = Object.keys(list());
+    choose(keys[(keys.indexOf(nowOption()) + 1) % keys.length]);
+    rotation = setTimeout(cycle, (mode === 'eyes' ? 1260 : 2050) / speed);
+  }
+  $('auto').onclick = () => {
+    if (rotation) {
+      stop();
+      return;
+    }
+    stop();
+    on($('auto'), true);
+    $('auto').title = t('暂停轮播', 'Pause autoplay');
+    $('auto').setAttribute('aria-label', $('auto').title);
+    cycle();
+  };
+  $('speed').onclick = () => {
+    speed = speed === 1 ? 0.5 : speed === 0.5 ? 1.5 : 1;
+    $('speed').textContent = speed + '×';
+    each((el) => el.setAttribute('speed', speed));
+  };
+  $('theme').onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    document.querySelector('meta[name=theme-color]').content =
+      root.dataset.theme === 'light' ? '#fafbfb' : '#090a0c';
+  };
+  const hints = {
+    tap: t('再按住一会儿，它会眯起眼睛。', 'Hold a little longer for a squint.'),
+    pet: t('摸摸头，眼睛和尾巴一起放松。', 'A pat relaxes the eyes and tail.'),
+    ear: t('试试另一只耳朵。', 'Try the other ear.'),
+    hat: t('帽檐也能碰。', 'Tap the brim, too!'),
+    tailstart: t('拖到另一边，松手看看。', 'Drag across, then let go.'),
+    tailend: t('弹回来了。', 'Boing!'),
+    wake: t('睡醒啦。', 'I’m awake!'),
+    dizzy: t('让我缓一缓…', 'Give me a second…'),
+  };
+  hero.addEventListener('monkee-react', (e) => {
+    if (mode !== 'stage') return;
+    if (e.detail.type === 'wake') {
+      state = 'idle';
+      choose(state);
+    }
+    const text = hints[e.detail.type];
+    if (text) tip(text, 1200);
+  });
+  for (const b of $('tips').children)
+    b.onclick = () => {
+      stop();
+      choose('idle');
+      const act = b.dataset.act;
+      if (act === 'tug') {
+        hero.play('tug');
+        tip(t('按住卷起来的尾尖，拖一拖再松手。', 'Drag the curled tip, then let go.'), 2400);
+      } else hero.play(act, -1);
+    };
+  $('bars').innerHTML = '<i></i>'.repeat(16);
+  function talk(now) {
+    const d = (now - seqStart) / 1000;
+    const volume =
+      (0.55 + 0.3 * Math.sin(d * 10) + 0.15 * Math.sin(d * 29)) * Math.min(1, d * 4, Math.max(0, 4 - d) * 2);
+    gallery[1].setLevel(volume);
+    [...$('bars').children].forEach((bar, i) => {
+      const v = reduced.matches ? 0.45 : 0.17 + 0.88 * volume * (0.7 + 0.32 * Math.sin(i * 1.61 + d * 7));
+      bar.style.transform = 'scaleY(' + v + ')';
+    });
+    if (d >= 4) {
+      stop();
+      choose('idle');
+      return;
+    }
+    sequence = requestAnimationFrame(talk);
+  }
+  $('say').onclick = () => {
+    if (sequence) {
+      stop();
+      choose('idle');
+      return;
+    }
+    stop();
+    choose('speaking');
+    $('say').textContent = t('结束模拟', 'Stop demo');
+    $('say').setAttribute('aria-label', $('say').textContent);
+    seqStart = performance.now();
+    talk(seqStart);
+  };
+  function task(now) {
+    const d = (now - seqStart) / 1000;
+    const next = d < 1.35 ? 'thinking' : d < 3.5 ? 'working' : 'success';
+    if (state !== next) choose(next);
+    if (next === 'working') $('token').textContent = Math.ceil(((d - 1.35) / 2.15) * 99) + '%';
+    if (d > 4.7) {
+      stop();
+      return;
+    }
+    sequence = requestAnimationFrame(task);
+  }
+  $('run').onclick = () => {
+    stop();
+    $('run').textContent = t('重新演示', 'Restart');
+    seqStart = performance.now();
+    task(seqStart);
+  };
+  $('embed').onclick = () => {
+    stop();
+    const expr = mode === 'eyes' ? ' expression="' + expression + '"' : '';
+    const carries = mode === 'uses' && !$('token').hidden;
+    const size = mode === 'uses' ? (carries ? '160' : '64') : '180';
+    const child = carries
+      ? '\n  <span slot="tail" style="font:700 12px system-ui;color:#101213;background:#ffd358;border-radius:18px;padding:5px 9px">' +
+        $('token').textContent +
+        '</span>\n'
+      : '';
+    const rate = speed === 1 ? '' : ' speed="' + speed + '"';
+    const props = (hero.mustache ? ' mustache' : '') + (hero.megaphone ? ' megaphone' : '');
+    $('snippet').textContent =
+      '<script src="./monkee.js"><' +
+      '/script>\n<monkee-character size="' +
+      size +
+      '" color="' +
+      color +
+      '" hat="' +
+      hat +
+      '" state="' +
+      hero.state +
+      '"' +
+      expr +
+      props +
+      rate +
+      '>' +
+      child +
+      '</monkee-character>';
+    $('code').showModal();
+  };
+  $('code').addEventListener('close', () => {
+    $('sample').firstElementChild.pause();
+  });
+  $('embed').addEventListener('click', () => {
+    $('sample').firstElementChild.resume();
+  });
+  $('code').onclick = (e) => {
+    if (e.target === $('code') && !e.target.matches(':hover')) $('code').close();
+  };
+  $('close').onclick = () => $('code').close();
+  $('copy').onclick = async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText($('snippet').textContent);
+      copied = true;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($('snippet'));
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try {
+        copied = document.execCommand('copy');
+      } catch {}
+    }
+    $('copy').textContent = copied ? t('已复制', 'Copied!') : t('请手动复制', 'Copy manually');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => ($('copy').textContent = copyLabel), 2200);
+  };
+  $('download').onclick = () => {
+    const url = URL.createObjectURL(new Blob([$('monkee-source').textContent], { type: 'text/javascript' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'monkee.js';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  change('stage');
+  if (location.hash === '#director') $('direct').click();
+  else if (!reduced.matches) hero.play('wave');
+})();
+</script>
+</body></html>

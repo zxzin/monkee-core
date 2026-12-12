@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="Try Monkee, a tiny animated Web Component for AI interfaces. Pick a look, try the banana megaphone and copy your HTML.">
+<title data-en="Monkee · Character Studio">Monkee · 角色实验室</title>
+<style>/*STYLE*/</style>
+<script id="monkee-source">/*RUNTIME*/</script>
+</head>
+<body>
+<div class="studio">
+<header>
+  <h1><monkee-character id="logo" aria-hidden="true" size="45" static hat="none"></monkee-character><a href="https://github.com/zxzin/monkee-core" title="Monkee Core on GitHub" target="_blank" rel="noreferrer">Monkee</a></h1>
+  <nav class="seg" aria-label="预览模式" data-label-en="Preview mode">
+    <button data-mode="stage" aria-pressed="true" data-en="Play">互动</button>
+    <button data-mode="eyes" aria-pressed="false" data-en="Eyes">表情</button>
+    <button data-mode="uses" aria-pressed="false" data-en="Demos">应用</button>
+  </nav>
+  <div class="tools">
+    <button class="round" id="theme" title="切换背景" aria-label="切换背景" data-label-en="Toggle background">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path fill="currentColor" stroke="none" d="M12 3.4a8.6 8.6 0 0 1 0 17.2Z"/></svg>
+    </button>
+    <button id="embed"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></svg><span data-en="Embed">嵌入代码</span></button>
+  </div>
+</header>
+<main id="area">
+  <div id="stage">
+    <div id="figure">
+      <monkee-character id="star" aria-label="Monkee。按回车挥手，空格跳跃" data-label-en="Monkee. Press Enter to wave or Space to jump." seed="7" follow="page"></monkee-character>
+    </div>
+    <div class="side colors" role="group" aria-label="选择毛色" data-label-en="Fur color"></div>
+    <div class="side hats" role="group" aria-label="选择帽子" data-label-en="Hat"></div>
+  </div>
+  <div id="uses" hidden>
+    <section class="try">
+      <div class="label">32 px<span data-en="Chat">消息头像</span></div>
+      <div class="example chat"><monkee-character size="32" passive></monkee-character><div class="message" id="line">我在呢。</div></div>
+    </section>
+    <section class="try">
+      <div class="label">64 px<span data-en="Voice">语音助手</span></div>
+      <div class="example assistant">
+        <monkee-character size="64" passive></monkee-character>
+        <div id="bars" aria-hidden="true"></div>
+        <button id="say" aria-label="模拟说话音量">试试语音动效</button>
+      </div>
+    </section>
+    <section class="try">
+      <div class="label">160 px<span data-en="Task">任务反馈</span></div>
+      <div class="example task">
+        <monkee-character id="taskActor" size="160" passive><span slot="tail" id="token" hidden></span></monkee-character>
+        <button id="run">模拟一个任务</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div id="actions">
+    <div id="gear" role="group" aria-label="导演道具" data-label-en="Director controls">
+      <button id="mustache" aria-pressed="false"><svg viewBox="-63 -27 126 56" aria-hidden="true"></svg><span data-en="Mustache">香蕉胡子</span></button>
+      <button id="megaphone" aria-pressed="false"><svg viewBox="-4 -58 160 123" aria-hidden="true"></svg><span data-en="Megaphone">香蕉喇叭</span></button>
+      <button id="direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10H21V19Q21 21 19 21H5Q3 21 3 19ZM3 10 2 6 19.5 2 20.5 6ZM6 5 9 8M12 4 15 7M7 10 4 14M13 10 10 14M19 10 16 14M3 14H21"/></svg><span>导演喊话</span></button>
+      <button id="emphasize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V17M11 5 15 2M13 12H21M11 19 15 22"/></svg><span data-en="Louder!">强调一下</span></button>
+    </div>
+  <div id="hints">
+    <div id="tips">
+      <button data-act="pet"><svg viewBox="0 0 24 24"><path d="M20 5.8c-2.4-2.5-6.3-1.8-8 1-1.8-2.8-5.6-3.5-8-1C1.1 9 3 14 12 20 21 14 23 9 20 5.8Z"/></svg><span data-en="Pat head">摸摸头</span></button>
+      <button data-act="ear"><svg viewBox="0 0 24 24"><path d="M16 21a6 6 0 0 1-6-6V5a1.95 1.95 0 0 1 3.9 0v6l2.4 1 3.1 1c1.9.7 1.9 1.5 1.4 3.8L20 21M10 14 7 11c-1.8-1.5-3.8.6-2.3 2.4L10 20M4 6h1.8M6 1.5 7.2 3M4.6 9l1.1-.4"/></svg><span data-en="Tap ear">戳耳朵</span></button>
+      <button data-act="tug"><svg viewBox="0 0 24 24"><path d="M4 4c-4 13 12 23 17 12 3.1-7.5-8-9.1-8.7-3.8-.4 3.7 4.1 3.9 4.5 1M17 4.5l.5-2M20.5 6l1.4-1.6"/></svg><span data-en="Tug tail">拉尾巴</span></button>
+    </div>
+    <p id="tip" hidden></p>
+  </div>
+  </div>
+  <div class="rack">
+    <div class="strip" id="dock" role="group" aria-label="选择动作"></div>
+    <div class="playback">
+      <button id="auto" class="round" title="自动轮播" aria-label="自动轮播" aria-pressed="false"><svg class="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M8.5 6v12m7-12v12" stroke-width="3.5"/></svg></button>
+      <button id="speed" title="播放速度" aria-label="切换播放速度" data-label-en="Change playback speed">1×</button>
+    </div>
+  </div>
+</footer>
+</div>
+<dialog id="code" aria-labelledby="code-heading">
+  <div class="heading"><h2 id="code-heading" data-en="Embed Monkee">把 Monkee 带走</h2><button class="round" id="close" aria-label="关闭" data-label-en="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <div id="sample"><monkee-character size="132" passive></monkee-character></div>
+  <p><span data-en="Save ">下载组件，把 </span><b>monkee.js</b><span data-en=" next to your HTML file. Paste this code where you want Monkee to appear."> 放在网页同一目录。将下面两行粘贴到角色出现的位置。</span></p>
+  <pre><code id="snippet"></code></pre>
+  <div class="buttons"><button id="copy" data-en="Copy code">复制代码</button><button id="download" data-en="Download JS">下载组件</button></div>
+</dialog>
+<script>/*STUDIO*/</script>
+</body></html>
