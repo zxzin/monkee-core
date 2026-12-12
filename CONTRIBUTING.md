@@ -16,3 +16,5 @@ A good first contribution is a small gesture or a reproducible interaction bug. 
 Use the [build and test commands](README.md#build-and-contribute). Keep the downloadable component self-contained and check that a gesture can be interrupted, that reduced motion has a stable pose and that the eyes stay clear of props.
 
 Send the source change, a focused test and the rebuilt `index.html` and `dist/` files together. Keep screenshots and test reports out of the source tree. Please use original artwork and examples without personal information. Issues and pull requests are welcome in English or Chinese.
+
+Before tagging a release, run `npm ci` followed by `npm run check:dist` from a clean checkout. This rebuilds the studio, script and types and compares them with the committed files. Publish only when they match.

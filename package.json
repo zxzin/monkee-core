@@ -1,6 +1,6 @@
 {
   "name": "monkee-character",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An animated SVG character for AI interfaces. A Web Component with expressive eyes, a draggable tail and a banana megaphone.",
   "license": "MIT",
   "author": "zxzin",
@@ -22,7 +22,8 @@
     "build": "node build.mjs",
     "check": "tsc -p tsconfig.json",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node qa/verify.cjs && node qa/page.cjs && node qa/studio.cjs && node qa/director.cjs && node qa/minimal.cjs && node qa/english.cjs"
+    "test:browser": "node qa/verify.cjs && node qa/page.cjs && node qa/studio.cjs && node qa/director.cjs && node qa/minimal.cjs && node qa/english.cjs",
+    "check:dist": "npm run build && git diff --exit-code HEAD -- index.html dist"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

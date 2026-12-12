@@ -1158,6 +1158,9 @@ pre {
   :lang(en) #sample monkee-character { width: 75px; }
   :lang(en) #code pre { margin-block: 10px; padding: 12px; font-size: 13px; }
 }
+@media (min-width: 550px) and (max-height: 620px) {
+  :lang(en) .studio { min-height: 380px; }
+}
 @media (min-width: 550px) and (max-height: 585px) {
   :lang(en) #code p { line-height: 1.4; }
   :lang(en) #sample monkee-character { width: 60px; }
@@ -1170,6 +1173,8 @@ pre {
 @media (min-width: 550px) and (max-width: 700px) and (max-height: 540px) {
   :lang(en)[data-mode='eyes'] .strip { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); }
   :lang(en)[data-mode='eyes'] .strip button { height: 42px; }
+}
+@media (min-width: 550px) and (max-width: 740px) and (max-height: 585px) {
   :lang(en) #gear button { flex-direction: column; gap: 0; padding: 2px 8px; border-radius: 14px; }
 }
 </style>
