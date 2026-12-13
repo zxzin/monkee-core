@@ -3,6 +3,7 @@
   <p>An expressive SVG character for AI interfaces, in one HTML tag.</p>
   <p><a href="https://zxzin.github.io/monkee-core/?lang=en"><b>Play with Monkee</b></a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zxzin/monkee-core/releases/latest/download/monkee.js">Download monkee.js</a></p>
   <a href="https://zxzin.github.io/monkee-core/?lang=en#director"><img src="director.gif" width="400" alt="Monkee puts on a curled banana mustache, lifts a banana megaphone with its tail, then smiles."></a>
+  <p><a href="https://zxzin.github.io/monkee-core/media/monkee-core.mp4"><b>Watch the 26-second demo</b></a> · Drag the tail, try 12 expressions and watch a progress badge turn into a check mark. <small>Chinese captions · MP4</small></p>
 </div>
 
 Monkee follows your cursor, leans in when you linger and picks up a banana megaphone when you have a point to make. Connect it to your assistant's events or let it hold a progress badge while a task runs.

@@ -6,6 +6,8 @@
 
 <a href="https://zxzin.github.io/monkee-core/#director"><img src="director.gif" width="380" alt="Monkee 戴上香蕉胡子，用尾巴举起香蕉喇叭喊话，最后眯起眼睛笑"></a>
 
+[**观看 26 秒实机短片**](https://zxzin.github.io/monkee-core/media/monkee-core.mp4) · 拉一拉尾巴，看看 12 种眼神，再看尾尖的进度数字变成对勾。
+
 ## 快速开始
 
 把下载的 `monkee.js` 和你的 HTML 放在同一目录，在页面里加两行。
